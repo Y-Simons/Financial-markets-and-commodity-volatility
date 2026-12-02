@@ -3,13 +3,12 @@
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage{microtype}
-\usepackage[margin=2.6cm]{geometry}
+\usepackage[margin=2.5cm]{geometry}
 \usepackage{setspace}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{array}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-\usepackage{threeparttable}
 \usepackage[font=small,labelfont=bf]{caption}
 \usepackage{float}
 \usepackage{amsmath,amssymb}
@@ -22,19 +21,23 @@
 
 \definecolor{edition}{gray}{0.94}
 \setstretch{1.15}
+\setlength{\emergencystretch}{2em}
 \setlist{itemsep=2pt,topsep=4pt}
 \titleformat{\section}{\large\bfseries}{\thesection}{0.8em}{}
 \titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.8em}{}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small Simons --- Oil volatility and uncertainty, revised edition (2026)}
+\fancyhead[L]{\small Simons --- Oil volatility and uncertainty, revised edition (2026, second version)}
 \fancyhead[R]{\small\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
+\setlength{\headheight}{14pt}
 
 \newcommand{\dln}{\Delta\ln}
+\input{tab/numbers.tex}
 
 \begin{document}
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% title
 \begin{titlepage}
 \centering
 \vspace*{2.5cm}
@@ -44,82 +47,110 @@
 \vspace{0.5cm}
 {\large Wavelet coherence evidence from the early 21st century\par}
 \vspace{1.2cm}
-{\large\itshape Revised edition, 2026\par}
+{\large\itshape Revised edition, 2026 --- second version (December 2026)\par}
 \vspace{2cm}
 {\Large Yann Simons\par}
 \vfill
-\begin{minipage}{0.86\textwidth}
+\begin{minipage}{0.88\textwidth}
 \small
 Revised edition of the final thesis written for the EDHEC International BBA
 (4th year, 2020/2021 programme; thesis director: Ms Stepanyan). The original
 version, dated July 2022, is kept unchanged in the same repository
-(\texttt{thesis/}). This edition keeps the research question, the data and the
-sample of the original; it corrects the text and re-runs the empirical analysis.
-All results reported here are produced by the script
-\texttt{revised\_analysis.py} distributed with this document.
+(\texttt{thesis/}). The first version of this revised edition (November 2026)
+remains available under the Git tag \texttt{revised-edition-v1}. This second
+version keeps the research question of the thesis and its original sample as
+the reference, extends the data to \lastMonth{} from the official sources, and
+adds robustness and volatility analyses. Every number reported here is produced
+by the scripts \texttt{fetch\_data.py} and \texttt{revised\_analysis.py}
+distributed with this document.
 \end{minipage}
 \vspace{1.5cm}
 \end{titlepage}
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% abstract
 \begin{abstract}
 \noindent
-This thesis asks how oil prices respond to geopolitical and economic uncertainty
-during crises. Using monthly data for West Texas Intermediate (WTI) crude oil,
-the Economic Policy Uncertainty index (EPU) of \citet{baker2016} and the
-Geopolitical Risk index (GPR) of \citet{caldara2022} from January 2000 to March
-2022, I combine classical time-series tools with bivariate wavelet coherence.
-Oil prices are non-stationary in levels, so all models are estimated in log
-changes. Rising economic policy uncertainty is associated with falling oil
-prices: the contemporaneous elasticity is $-0.074$ (HAC $p=0.026$), and lagged
-uncertainty adds a further negative effect, although uncertainty explains only a
-small share of monthly oil-price variance. Geopolitical risk shows no significant
-association with oil returns on average. Wavelet coherence locates the
-EPU--oil link in crisis periods (2001--2004, 2007--2010, 2018--2021), mainly at
-8--16-month horizons and in anti-phase; uncertainty leads oil during the
-early-2000s and the global financial crisis, while oil leads during the
-pandemic. Coherence between oil and geopolitical risk is weaker and confined to
-2000--2004. Economic uncertainty, rather than geopolitical risk, is the more
-consistent companion of oil-market stress over the sample.
+This is the second revised version of my 2022 EDHEC thesis, which asks how
+economic and geopolitical uncertainty relate to the oil price in crises since
+2000. I keep the original sample (January 2000 -- March 2022) as the reference
+and extend the data to \lastMonth{} from the official sources. Rising US economic
+policy uncertainty (EPU) is associated with falling oil prices: the
+contemporaneous elasticity is $\bEPUo$ on the 2022 data and $\bEPUe$
+($p\pEPUe$) on the extended sample, robust to macroeconomic controls, the
+pandemic months, an alternative EPU index and the Brent benchmark. The
+association is largely shared with financial-market uncertainty: given the VIX it
+disappears before 2022, but not after. Geopolitical risk (GPR) has a small
+positive association with oil, significant only for Brent and with controls, and
+driven by threats rather than acts. Wavelet coherence locates the EPU--oil link
+at horizons of 8 to 16 months in the crises of 2000--2004, 2007--2010 and
+2018--2021, in anti-phase; the months since March 2022 add little coherence, and
+coherence with GPR is not distinguishable from chance. Uncertainty and oil
+volatility rise together within the month, but uncertainty does not predict
+volatility. The conclusion of the thesis --- economic uncertainty matters more
+for oil than geopolitical risk --- survives, with these qualifications.
 
 \medskip\noindent
-\textbf{Keywords:} oil price, economic policy uncertainty, geopolitical risk,
-wavelet coherence, Granger causality.
+\textbf{Keywords:} oil price, oil volatility, economic policy uncertainty,
+geopolitical risk, wavelet coherence, partial wavelet coherence, Granger causality.
 \end{abstract}
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% about this edition
 \section*{About this edition}
 \addcontentsline{toc}{section}{About this edition}
 
 \noindent\colorbox{edition}{\begin{minipage}{0.97\textwidth}\small
 \vspace{4pt}
-\textbf{What has not changed.} The research question, the three variables, the
-data (same workbook, January 2000 -- March 2022) and the overall approach ---
-classical econometrics first, wavelet coherence second.
+\textbf{What has not changed since 2022.} The research question, the three
+variables (WTI, EPU, GPR), the original sample (January 2000 -- March 2022) and
+the overall approach --- classical econometrics first, wavelet coherence second.
+Every result of the original sample is reported again with the data of the
+2022 thesis.
 
 \smallskip
-\textbf{What has changed.}
-(i) The text has been rewritten for clarity and corrected where it contained
-factual or statistical errors (see the erratum below).
-(ii) The empirical analysis has been re-run in Python on the identical data,
-with a complete unit-root battery (ADF, Phillips--Perron, KPSS), models in log
-changes with heteroskedasticity- and autocorrelation-robust standard errors,
-Granger tests in both directions with information-criterion lag selection,
-rolling correlations, and wavelet coherence with Monte Carlo significance,
-cone of influence and phase (lead--lag) analysis.
-(iii) Section~\ref{sec:compare} compares the 2022 and 2026 conclusions point by point.
+\textbf{First version of the revised edition (November 2026).} The text was
+rewritten and corrected (erratum below), and the analysis was re-run in Python on
+the 2022 data: unit-root battery, models in log changes with robust standard
+errors, two-way Granger tests with lag selection, rolling correlations, and
+wavelet coherence with Monte Carlo significance and phase analysis.
+
+\smallskip
+\textbf{New in this second version (December 2026).}
+(i) The three series are downloaded again from their official sources and
+extended to \lastMonth; the 2022 data are compared with the current vintage and
+the methodological changes of the indices are documented (Section~\ref{sec:data}).
+(ii) The regressions are tested against macroeconomic and financial controls,
+the Brent benchmark, an alternative EPU index, recession and post-2022 interactions,
+and the split of geopolitical risk into threats and acts.
+(iii) Granger tests are also reported with heteroskedasticity-robust statistics.
+(iv) Partial wavelet coherence separates economic from geopolitical uncertainty,
+and a global Monte Carlo test checks whether the significant share of each
+coherence map exceeds what chance produces.
+(v) Following the title of the thesis, a new section studies oil-price
+\emph{volatility}, measured from daily prices.
+(vi) Section~\ref{sec:after2022} states which conclusions survive after March
+2022, and Section~\ref{sec:compare} compares the 2022 edition, the first
+revised version and this one. (vii) Errors of the first revised version are
+corrected; they are listed in a second erratum below.
 \vspace{4pt}
 \end{minipage}}
 
 \subsection*{Erratum to the 2022 edition}
 
 \begin{small}
-\begin{tabular}{@{}L{0.47\textwidth}L{0.49\textwidth}@{}}
+\begin{tabular}{@{}L{0.46\textwidth}L{0.50\textwidth}@{}}
 \toprule
 2022 edition & Correction \\
 \midrule
 The Granger tests are ``significant enough to be relevant at the 5\% threshold''. &
-None is: $p=0.156$ (EPU$\to$WTI), $0.192$ (GPR$\to$WTI), $0.311$ (WTI$\to$GPR). \\[2pt]
+None is: the 2022 output reports $p=0.156$ (EPU$\to$WTI), $0.192$ (GPR$\to$WTI)
+and $0.311$ (WTI$\to$GPR). \\[2pt]
 ``Multiple p-values would meet significance level'' (regressions). &
-In the 2022 regression no coefficient was significant at 5\% (EPU: $p=0.086$). \\[2pt]
+In the 2022 regression no coefficient was significant at 5\% (EPU: $p=0.086$ in
+the 2022 output). \\[2pt]
+The EPU series is described as the newspaper-based index. &
+The series used is the \emph{three-component} index (news coverage, scheduled
+expirations of tax provisions and disagreement among professional forecasters);
+see Section~\ref{sec:data}. \\[2pt]
 GPR described with the EPU methodology (``index of news articles discussing
 economic policy uncertainty''). &
 GPR measures the share of newspaper articles about adverse geopolitical events
@@ -131,7 +162,7 @@ The United States is the largest producer; China has been the largest crude-oil
 importer since 2017. \\[2pt]
 ``The wavelet approach lacks directional indications.'' &
 The phase of the cross-wavelet transform indicates in-/anti-phase movement and
-which series leads; it is used in Section~\ref{sec:wavelet}. \\[2pt]
+which series leads (Section~\ref{sec:method}). \\[2pt]
 Footnote: ``negative skewness with right tail''. &
 Negative skewness means a longer \emph{left} tail. \\[2pt]
 Stationarity assessed with Phillips--Perron only, on returns. &
@@ -141,19 +172,52 @@ Levels and changes are tested with three tests; WTI is non-stationary in levels
 \end{tabular}
 \end{small}
 
+\subsection*{Erratum to the first revised version (November 2026)}
+
+\begin{small}
+\begin{tabular}{@{}L{0.46\textwidth}L{0.50\textwidth}@{}}
+\toprule
+First revised version & Correction \\
+\midrule
+The phase is that of the \emph{smoothed} cross-wavelet transform. &
+The script computed the phase of the unsmoothed transform. The phase is now taken
+from the smoothed coherency, as described. The lead--lag readings are unchanged;
+over all significant cells of the oil--EPU map, \wEoanti\% are in anti-phase
+(\wEouanti\% with the unsmoothed phase). \\[2pt]
+Coherence with EPU covers \vOneE\% of the plane, ``more than twice the share
+expected under the null''. &
+Neighbouring cells are dependent, so this comparison is not a test. A global
+Monte Carlo test, added here, confirms that the map is significant on the 2022
+data ($p\wEop$); the map with GPR is not ($p\wGop$). \\[2pt]
+Coherence with EPU at 32--64 months (24\% of the band). &
+This band lies near the edge of the cone of influence and is not significant as a
+band ($p\wEobanddp$). \\[2pt]
+The EPU is built from newspaper articles. &
+The series used is the three-component index (Section~\ref{sec:data}). \\[2pt]
+Both indices are ``available from 2000''. &
+The thesis uses them from 2000. The three-component EPU and the GPR index start in
+1985; the news-based EPU and the historical GPR go back to 1900. \\[2pt]
+Periods ``from 2 to 64 months''. &
+The wavelet periods run from about \periodMin{} to \periodMax{} months. \\
+\bottomrule
+\end{tabular}
+\end{small}
+
 \bigskip
 {\setcounter{tocdepth}{1}\small\tableofcontents}
 \newpage
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 1 introduction
 \section{Introduction}
 
 Globalisation and free-market theory promise low-friction trade in goods and
 services, yet the early twenty-first century has repeatedly shown the limits of
 that model for energy. Oil is traded to secure a continuous physical supply, but
 the market also carries financial risks that tend to materialise precisely when
-economies are under stress. Over two decades the price of a barrel of WTI has
-moved from below US\$20 to above US\$130, and in April 2020 the front-month
-futures contract even settled below zero.
+economies are under stress. Since 2000 the monthly average price of a barrel of
+WTI has ranged from US\$\wtiMinS{} (\wtiMinSMonth) to US\$\wtiMaxS{}
+(\wtiMaxSMonth), and on \wtiDailyMinDate{} the daily spot price even closed at
+$\wtiDailyMin$ dollars.
 
 This thesis asks a simple question: \emph{how is the oil price affected by
 geopolitical and economic uncertainty during crises since 2000?} I measure the
@@ -161,9 +225,9 @@ two sources of uncertainty with newspaper-based indices --- the Economic Policy
 Uncertainty index (EPU) and the Geopolitical Risk index (GPR) --- and relate them
 to the WTI price. The aim is twofold: to quantify the association between
 uncertainty and oil prices, and to identify \emph{when} and at \emph{which
-horizons} the two move together. The second aim motivates the use of wavelet
-coherence, which, unlike a single regression coefficient, shows how a
-relationship evolves across time and frequencies.
+horizons} the two move together. The second aim motivates wavelet coherence,
+which, unlike a single regression coefficient, shows how a relationship evolves
+across time and frequencies.
 
 The answer matters beyond financial markets. Oil prices feed into transport,
 heating and the price of most goods, so their volatility is a direct cost for
@@ -171,25 +235,38 @@ households and firms, and a recurrent concern for policymakers. A clearer view o
 which kind of uncertainty accompanies oil-market stress, and with what timing, is
 useful for anyone exposed to energy prices.
 
+The thesis was written in the spring of 2022, when its sample stopped at the
+beginning of the war in Ukraine. Since then the oil market has gone through the
+2022 energy shock, the highest level of US economic policy uncertainty since 2000
+(\epuMaxSMonth) and,
+from the end of February 2026, a military conflict involving Iran during which
+the Strait of Hormuz was effectively closed to shipping \citep{eia2026apr}. These
+\nNew{} additional months are a natural out-of-sample test of the original
+conclusions. This version therefore keeps the 2022 sample as its reference and
+asks, for each result, whether it survives in the longer sample, in the new months
+alone, and against controls that the 2022 thesis could not include.
+
 The thesis proceeds as follows. Section~\ref{sec:market} recalls the main actors
 and crises of the oil market since 2000. Section~\ref{sec:uncertainty} discusses
-why uncertainty should matter for oil prices and reviews the relevant
-literature. Section~\ref{sec:hyp} states the hypotheses. Sections~\ref{sec:data}
-and~\ref{sec:method} present the data and methods, Section~\ref{sec:results} the
-results, Section~\ref{sec:compare} compares them with the 2022 edition, and
-Section~\ref{sec:conclusion} concludes.
+why uncertainty should matter for oil prices. Section~\ref{sec:hyp} states the
+hypotheses. Sections~\ref{sec:data} and~\ref{sec:method} present the data and
+methods, Section~\ref{sec:results} the results, Section~\ref{sec:after2022}
+summarises what changes after March 2022, Section~\ref{sec:compare} compares the
+editions and Section~\ref{sec:conclusion} concludes.
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 2 market
 \section{The oil market in the twenty-first century}\label{sec:market}
 
 \subsection{Main actors}
 
 The Organization of the Petroleum Exporting Countries (OPEC), founded in 1960,
-coordinates the petroleum policies of its members --- thirteen countries in 2022,
-including Saudi Arabia, Iraq, Iran, the United Arab Emirates, Kuwait, Venezuela
-and Nigeria. Its main instruments are production quotas, decided at ministerial
-meetings, and the OPEC Reference Basket price, which tracks the crudes its members
-produce. Since 2016 OPEC has also coordinated output with a group of non-member
-producers led by Russia (``OPEC+'').
+coordinates the petroleum policies of its members --- thirteen countries in 2022
+and twelve in 2026, including Saudi Arabia, Iraq, Iran, the United Arab
+Emirates, Kuwait, Venezuela and Nigeria \citep{eia2026apr}. Its main instruments
+are production quotas, decided at ministerial meetings, and the OPEC Reference
+Basket price, which tracks the crudes its members produce. Since 2016 OPEC has
+also coordinated output with a group of non-member producers led by Russia
+(``OPEC+'').
 
 The United States is the other pivotal actor. It became the world's largest
 crude-oil producer in 2018 on the back of the shale revolution, while remaining a
@@ -197,8 +274,9 @@ major importer; China has been the largest crude importer since 2017. The
 International Energy Agency (IEA), created in 1974 after the 1973 embargo decided
 by Arab producers during the Yom Kippur War, coordinates the energy policies and
 emergency stocks of consuming countries. The 2022 confrontation between Russia
-and Western countries over Ukraine revived exactly the type of supply risk the
-IEA was designed to manage.
+and Western countries over Ukraine, and the 2026 disruption of flows through the
+Strait of Hormuz, revived exactly the type of supply risk the IEA was designed to
+manage.
 
 \subsection{Crises and price swings since 2000}
 
@@ -207,69 +285,92 @@ The sample covers a sequence of distinct shocks:
 \item \textbf{2001--2003}: the 11 September attacks, the war in Afghanistan and the
 run-up to the 2003 invasion of Iraq, a period of exceptionally high geopolitical
 risk;
-\item \textbf{2007--2009}: the global financial crisis. Oil rose to a record of
-about US\$134 per barrel in mid-2008 (monthly average) before collapsing as
-demand fell and credit tightened;
+\item \textbf{2007--2009}: the global financial crisis. The monthly WTI price
+peaked at US\$\wtiMaxS{} in \wtiMaxSMonth{} before collapsing as demand fell and
+credit tightened;
 \item \textbf{2010--2013}: the Arab Spring and the Libyan and Syrian conflicts,
 which raised fears of supply disruptions in the Middle East and North Africa;
 \item \textbf{2014--2016}: the price collapse driven by booming US shale output
 and OPEC's decision in late 2014 not to cut production, alongside the first
 Russia--Ukraine crisis;
 \item \textbf{2020}: the Covid-19 pandemic. Lockdowns cut demand abruptly,
-storage filled up, and WTI futures briefly traded at negative prices;
-\item \textbf{2022}: Russia's invasion of Ukraine, a supply shock that pushed
-prices back above US\$100.
+storage filled up, and the monthly WTI price fell to US\$\wtiMinS{} in
+\wtiMinSMonth;
+\item \textbf{2022}: Russia's invasion of Ukraine, a supply shock that pushed the
+monthly WTI price to US\$\wtiMaxNew{} in \wtiMaxNewMonth;
+\item \textbf{2025}: the US tariff announcements of the spring; the EPU index
+reached its highest value of the sample (\epuMaxS) in \epuMaxSMonth, while the
+WTI price fell;
+\item \textbf{2026}: the conflict involving Iran, with military action from
+28 February 2026 and the effective closure of the Strait of Hormuz, through which
+nearly a fifth of global oil supply flows. The monthly WTI price rose from
+US\$\wtiFebSix{} in February to US\$\wtiMarSix{} in March, and Brent, more exposed
+to shipping costs and to the reduced flows from the Middle East, rose more than
+WTI \citep{eia2026apr}. Prices rose again from August to October 2026 as
+inventories fell and oil tankers were attacked in the Persian Gulf
+\citep{eia2026nov}.
 \end{itemize}
 
 Across these episodes the same fundamental drivers recur: production costs and
 spare capacity, global demand and economic growth, inventories, and political
 events in producing regions. What differs from one crisis to another is whether
 the shock originates in demand (2008, 2020) or in supply and politics (2003,
-2011, 2022) --- a distinction emphasised by \citet{kilian2009}.
+2011, 2022, 2026) --- a distinction emphasised by \citet{kilian2009}.
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 3 uncertainty
 \section{Uncertainty and oil prices}\label{sec:uncertainty}
 
 \subsection{Why uncertainty should matter}
 
 Oil is unusual among financial assets: it is consumed globally, it is a large
-input in household budgets --- transport accounts for roughly two-thirds of US
-petroleum use --- and its supply is concentrated in politically sensitive
-regions. Uncertainty can therefore move oil prices through two channels that
-work in opposite directions. \emph{Economic} uncertainty depresses investment,
-consumption and trade, and hence the demand for oil; it should be associated
-with lower prices. \emph{Geopolitical} risk threatens supply and raises
-precautionary demand; it should be associated with higher prices, at least
-initially. Speculative positioning in oil futures can amplify both effects.
+item in household and business budgets, and its supply is concentrated in
+politically sensitive regions. Uncertainty can therefore move oil prices through
+two channels that work in opposite directions. \emph{Economic} uncertainty leads
+firms and households to delay investment and spending \citep{bloom2009}, which
+lowers the demand for oil; it should be associated with lower prices.
+\emph{Geopolitical} risk threatens supply and raises precautionary demand; it
+should be associated with higher prices, at least initially. Both kinds of
+uncertainty should also make prices more volatile, and speculative positioning
+in oil futures can amplify these effects.
 
 \subsection{Measuring uncertainty}
 
-\citet{baker2016} build the EPU index from the frequency of newspaper articles
-containing terms about the economy, policy and uncertainty in major US
-newspapers. \citet{caldara2022} build the GPR index from the share of articles
-in leading newspapers that discuss adverse geopolitical events and threats ---
-wars, terrorist attacks, military tensions. Both indices are monthly, available
-from 2000 and widely used in the energy literature.
+\citet{baker2016} measure economic policy uncertainty from the frequency of
+articles in major US newspapers that contain terms about the economy, policy and
+uncertainty. Their US index exists in two forms. The \emph{news-based} index is
+built from ten newspapers only. The \emph{three-component} index, used in the
+2022 thesis and in this edition, gives a weight of one half to the news-based
+component and one sixth to each of three other measures: the federal tax
+provisions set to expire, and the disagreement among professional forecasters
+about inflation and about government purchases. \citet{caldara2022} build the GPR index from the share of
+articles in ten leading newspapers that discuss adverse geopolitical events and
+threats --- war threats, threats to peace, military build-ups, nuclear threats,
+terrorist threats, the beginning or escalation of wars and terrorist acts. They also publish two
+sub-indices: geopolitical \emph{threats} and geopolitical \emph{acts}. The
+recent versions of both indices start in 1985 and are widely used in the energy
+literature.
 
 \subsection{Related literature}
 
 Since \citet{hamilton1983}, a large literature has documented the links between
 oil prices and the macroeconomy, and \citet{kilian2009} showed that the effect of
-an oil price change depends on the shock behind it. \citet{antonakakis2014} document
-time-varying spillovers between oil price shocks and economic policy
-uncertainty. Wavelet methods have become
-popular in this field because they separate short- and long-run co-movements:
-\citet{sharif2020} use them to study oil, stock markets, geopolitical risk and
-policy uncertainty during Covid-19, and \citet{wang2022} combine wavelet
-coherence with a quantile causality test and find that both geopolitical risk
-and economic policy uncertainty affect oil price fluctuations, especially after
-2016. \citet{bourghelle2021} document the specific volatility dynamics of oil
+an oil price change depends on the shock behind it. \citet{antonakakis2014}
+document time-varying spillovers between oil price shocks and economic policy
+uncertainty. Wavelet methods have become popular in this field because they
+separate short- and long-run co-movements: \citet{sharif2020} use them to study
+oil, stock markets, geopolitical risk and policy uncertainty during Covid-19, and
+\citet{wang2022} combine wavelet coherence with a quantile causality test to
+relate geopolitical risk and economic policy uncertainty to global oil price
+volatility. \citet{bourghelle2021} document the specific volatility dynamics of oil
 during the pandemic. This thesis applies the same tools to the joint
-EPU--GPR--WTI system over 2000--2022, and pays particular attention to
-statistical significance and to the direction of the co-movements.
+EPU--GPR--WTI system, and pays particular attention to statistical significance,
+to the direction of the co-movements and to the separation of economic from
+geopolitical uncertainty.
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 4 hypotheses
 \section{Hypotheses}\label{sec:hyp}
 
-Following the discussion above, the predictions are:
+Following the discussion above, the predictions of the 2022 thesis are:
 \begin{description}[leftmargin=1.2cm,style=nextline]
 \item[H1] Economic policy uncertainty is negatively associated with oil price
 changes, through lower expected demand.
@@ -278,32 +379,107 @@ through supply fears and precautionary demand.
 \item[H3] The co-movements between uncertainty and oil are concentrated in
 crisis periods rather than spread evenly over the sample.
 \end{description}
+This edition adds a fourth hypothesis, which follows from the title of the
+thesis:
+\begin{description}[leftmargin=1.2cm,style=nextline]
+\item[H4] Higher uncertainty is associated with higher oil-price volatility.
+\end{description}
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 5 data
 \section{Data}\label{sec:data}
 
-The sample consists of monthly observations from January 2000 to March 2022
-(267 months): the WTI spot price (FRED, Federal Reserve Bank of St.\ Louis), the
-US EPU index (policyuncertainty.com) and the GPR index (matteoiacoviello.com).
-Figure~\ref{fig:series} plots the three series with the main crisis periods
-shaded.
+\subsection{Sources and samples}
+
+Two data sets are used. The \emph{2022 data} are the workbook of the original
+thesis: monthly WTI, EPU and GPR from January 2000 to March 2022 (267 months).
+The \emph{2026 vintage} was downloaded on 2 December 2026 from the official
+sources, without any account or key, and covers January 2000 to \lastMonth{}
+(\nLevExt{} months): the WTI and Brent spot prices from FRED (Federal Reserve Bank
+of St.\ Louis; source: U.S. Energy Information Administration), the US EPU
+index from policyuncertainty.com and the GPR index from matteoiacoviello.com.
+The EPU and GPR indices are available up to \lastGPRsrc, the monthly oil prices
+up to \lastWTIsrc, which sets the end of the common sample.
+
+Controls also come from FRED: US industrial production, the consumer price index
+excluding food and energy (core CPI), the index of global real economic activity
+of \citet{kilian2009} \citep[see also][]{kilian2019}, the NBER recession
+indicator, and the CBOE volatility index (VIX, monthly average of daily closes).
+The core CPI series has no value for October 2025, and the global activity index
+ends in \lastIGREAsrc; regressions with controls therefore use \nobsctrl{}
+months. The VIX, a third-party index, is downloaded by the script but not
+redistributed with the repository.
+
+Oil-price volatility is measured by the monthly realized volatility of daily
+spot prices \citep{andersen2003},
+\begin{equation}
+\text{RV}_t = 100\sqrt{\frac{252}{N_t}\sum_{d\in t} r_d^2},\qquad
+r_d=\ln P_d-\ln P_{d-1},
+\end{equation}
+where $N_t$ is the number of daily returns in month $t$; RV is an annualised
+standard deviation in percent. The WTI spot price was negative on
+\wtiDailyMinDate; the two daily returns that involve this price are left out.
+
+\subsection{What changed in the data since 2022}
+
+Table~\ref{tab:vintage} compares the 2022 data with the 2026 vintage over the
+original sample.
+\begin{itemize}
+\item \textbf{WTI.} \vintWTIrev{} monthly values have been revised, by at most
+\vintWTImax\%. The two vintages are practically identical.
+\item \textbf{EPU.} The 2022 series coincides with the three-component index of
+the current file, except for its last two months, which were preliminary in 2022
+(largest revision: \vintEPUmax\% in \vintEPUmaxMonth). The website now presents
+the news-based index, extended back to 1900, as its main US index and labels the
+three-component index as a ``legacy'' series, which is still updated. The
+description of the news-based index has also changed: the list of newspapers
+quoted in the 2022 thesis included the \emph{New York Times}, whereas the current
+description lists the \emph{Houston Chronicle}, and the index is now normalised
+to an average of 101.8 over 1985--2009. To keep the extension comparable with the
+2022 thesis, the three-component index remains the baseline; the news-based
+index, whose correlation with it is \vintNewsCorrLev{} in levels and
+\vintNewsCorrChg{} in log changes over 2000--2022, is used as a robustness check.
+\item \textbf{GPR.} According to its authors, the search terms of the GPR index
+were last changed in 2021, and recent values are preliminary because some
+newspapers enter the search database with delay. The 2022 data already used the
+2021 terms: \vintGPRrev{} monthly values differ, all from \vintGPRfirst{} onwards,
+and the largest revision (\vintGPRmax\%) concerns \vintGPRmaxMonth, the last
+month of the 2022 sample.
+\end{itemize}
+These revisions are small, and Section~\ref{sec:results} shows that they do not
+change any result on the original sample.
+
+\begin{table}[H]
+\centering
+\caption{The 2022 data and the 2026 vintage, January 2000 -- March 2022}
+\label{tab:vintage}
+\begin{footnotesize}
+\input{tab/tab_vintage.tex}
+\end{footnotesize}
+\par\smallskip\parbox{0.95\textwidth}{\footnotesize Comparison over the 267 months
+of the original sample. A month is counted as revised when the two values differ by
+more than one part in a million. $^{a}$ Compared with the EPU series of the 2022
+data.}
+\end{table}
+
+\subsection{The series}
+
+Figure~\ref{fig:series} plots the oil prices, the two uncertainty indices and the
+realized volatility of WTI. Table~\ref{tab:desc} reports descriptive statistics
+for the levels and for the monthly log changes, $\dln X_t=\ln X_t-\ln X_{t-1}$,
+which are used in all models of price changes. All series are far from normal:
+the Jarque--Bera test rejects normality for every series (the largest $p$-value
+is $p\jbMinP$), oil changes are negatively skewed ($\skewWTIext$ on the extended
+sample) with a kurtosis of \kurtWTIext, and GPR changes are dominated by a few
+very large positive jumps.
 
 \begin{figure}[!tb]
 \centering
 \includegraphics[width=\textwidth]{fig/fig1_series.pdf}
-\caption{WTI, EPU and GPR, January 2000 -- March 2022. Shaded: September--December
-2001, the 2008--09 financial crisis, the 2014--16 oil price collapse, 2020 and
-February--March 2022.}
+\caption{Oil prices, uncertainty indices and WTI realized volatility (log
+scale), January 2000 -- \lastMonth. Shaded: NBER recessions. Dotted line: March
+2022, the end of the original sample.}
 \label{fig:series}
 \end{figure}
-
-Table~\ref{tab:desc} reports descriptive statistics for the levels and for the
-monthly log changes, $\dln X_t = \ln X_t - \ln X_{t-1}$, which are used in all
-models. The 2022 edition used simple percentage changes; log changes are less
-affected by the extreme spikes of the GPR index (its simple monthly change
-reaches $+678\%$ in September 2001). All series are far from normal: the
-Jarque--Bera test rejects normality everywhere, oil changes are negatively skewed
-with a kurtosis above 10, and GPR changes are dominated by a few very large
-positive jumps.
 
 \begin{table}[H]
 \centering
@@ -312,11 +488,12 @@ positive jumps.
 \begin{small}
 \input{tab/tab1_descriptive.tex}
 \end{small}
-\par\smallskip\parbox{0.92\textwidth}{\footnotesize Levels: 267 observations;
-log changes: 266. Kurtosis is not excess kurtosis (3 for a normal
-distribution).}
+\par\smallskip\parbox{0.95\textwidth}{\footnotesize Kurtosis is not excess
+kurtosis (3 for a normal distribution). The Jarque--Bera test rejects normality
+for every series; the largest $p$-value is $p\jbMinP$.}
 \end{table}
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 6 methods
 \section{Methodology}\label{sec:method}
 
 \paragraph{Stationarity.} Each series is tested in levels and in log changes with
@@ -325,266 +502,626 @@ test \citep{phillips1988}, whose null hypothesis is a unit root, and with the
 KPSS test \citep{kpss1992}, whose null is stationarity. Using tests with opposite
 nulls guards against the low power of any single test.
 
-\paragraph{Regressions.} I estimate
+\paragraph{Regressions.} The baseline model is
 \begin{equation}
 \dln \text{WTI}_t = \alpha + \beta_E\, \dln \text{EPU}_t + \beta_G\, \dln \text{GPR}_t + \varepsilon_t ,
 \end{equation}
-with Newey--West standard errors \citep{newey1987} robust to
-heteroskedasticity and autocorrelation (6 lags), and a dynamic version adding
-one lag of each variable. For comparison, the 2022 specification (simple
-percentage changes, classical standard errors) is reproduced.
+estimated with Newey--West standard errors \citep{newey1987} robust to
+heteroskedasticity and autocorrelation (6 lags). A dynamic version adds one lag
+of each variable, and the 2022 specification (simple percentage changes,
+classical standard errors) is reproduced for comparison. Robustness checks add
+macroeconomic controls (industrial production growth, core inflation, change in
+global real activity) and the log change of the VIX, drop the four months of
+the pandemic shock (March--June 2020), replace the EPU index by its news-based
+version, replace WTI by Brent, and split GPR into threats and acts. To test
+whether the effects differ in crises (H3) and after the original sample, I
+interact both uncertainty changes with a dummy $D_t$,
+\begin{equation}
+\dln \text{WTI}_t = \alpha + \beta_E\, \dln \text{EPU}_t + \beta_G\, \dln \text{GPR}_t
++ \delta D_t + \gamma_E\, D_t\dln \text{EPU}_t + \gamma_G\, D_t\dln \text{GPR}_t + \varepsilon_t ,
+\end{equation}
+where $D_t$ is either the NBER recession indicator (\nRec{} months in the sample)
+or an indicator of the months after March 2022.
 
 \paragraph{Granger causality.} For each pair, a bivariate VAR in log changes is
 estimated with the lag length chosen by the Akaike (AIC) and Bayesian (BIC)
 information criteria (maximum 12 lags), and I test whether the lags of one
 variable improve the forecast of the other \citep{granger1969}, in both
-directions.
+directions. Because the classical $F$-test assumes homoskedastic errors, which
+monthly oil returns are not, I also report a Wald test based on the HC3
+heteroskedasticity-consistent covariance matrix \citep{mackinnon1985}.
 
 \paragraph{Wavelet coherence.}\label{sec:wavelet} The continuous wavelet
 transform decomposes a series into time and frequency (period) components
 \citep{torrence1998}. For two series $x$ and $y$ with transforms $W^x$ and $W^y$,
-the wavelet coherence
+the complex wavelet coherency is
 \begin{equation}
-R^2(s,t)=\frac{\left|S\!\left(s^{-1}W^{xy}(s,t)\right)\right|^2}
-{S\!\left(s^{-1}|W^{x}(s,t)|^2\right)\,S\!\left(s^{-1}|W^{y}(s,t)|^2\right)},
-\qquad W^{xy}=W^{x}\,\overline{W^{y}},
+\varrho_{xy}(s,t)=\frac{S\!\left(s^{-1}W^{x}(s,t)\overline{W^{y}(s,t)}\right)}
+{\sqrt{S\!\left(s^{-1}|W^{x}(s,t)|^2\right)\,S\!\left(s^{-1}|W^{y}(s,t)|^2\right)}},
 \end{equation}
-where $S$ is a smoothing operator, behaves like a local squared correlation
-between 0 and 1 at each time $t$ and period $s$ \citep{grinsted2004}. I use the
-Morlet wavelet on periods from 2 to 64 months. Significance at the 5\% level is
-assessed by Monte Carlo simulation against red-noise (AR(1)) benchmarks, and
-results outside the cone of influence, where edge effects distort the transform,
-are not interpreted. The phase angle $\phi$ of the smoothed cross-wavelet
-transform tells how the two series move: $|\phi|<\pi/2$ means in phase (same
-direction), $|\phi|>\pi/2$ anti-phase (opposite directions); within each case, the
-sign of $\phi$ indicates which series leads \citep{aguiar2014}. In the figures,
-arrows pointing right indicate in-phase movement and arrows pointing left
-anti-phase movement.
+where $S$ is a smoothing operator in time and scale. Its squared modulus, the
+wavelet coherence $R^2_{xy}=|\varrho_{xy}|^2$, behaves like a local squared
+correlation between 0 and 1 at each time $t$ and scale $s$ \citep{grinsted2004}.
+I use the Morlet wavelet on Fourier periods from about \periodMin{} to
+\periodMax{} months; results outside the cone of influence, where edge effects
+distort the transform, are not interpreted.
 
+The phase angle $\phi_{xy}=\arg\varrho_{xy}$ tells how the two series move:
+$|\phi|<\pi/2$ means in phase (same direction), $|\phi|>\pi/2$ anti-phase
+(opposite directions). With $x=$ oil, a phase in $(0,\pi/2)$ or in
+$(-\pi,-\pi/2)$ means that oil leads; a phase in $(-\pi/2,0)$ or in
+$(\pi/2,\pi)$ means that uncertainty leads \citep{aguiar2014}. The script checks
+this convention on two sine waves with a known lead (the estimated phase is
+$45^\circ$ for a lead of one eighth of a cycle).
+
+\paragraph{Partial wavelet coherence.} EPU and GPR rise together in some
+episodes (September 2001, for instance), so the coherence of oil with one index may
+partly reflect the other. The partial wavelet coherency of $x$ and $y$ given $z$,
+\begin{equation}
+\varrho_{xy\mid z}=\frac{\varrho_{xy}-\varrho_{xz}\,\varrho_{zy}}
+{\sqrt{\left(1-|\varrho_{xz}|^2\right)\left(1-|\varrho_{zy}|^2\right)}},
+\end{equation}
+removes the part of the co-movement that runs through $z$, like a partial
+correlation \citep{aguiar2014,ng2012}. I compute the partial coherence of oil
+with EPU given GPR, with GPR given EPU, and with each index given the VIX.
+
+\paragraph{Significance.} Significance is assessed by Monte Carlo simulation
+against red noise: each series is replaced by an AR(1) process with the same
+first-order autocorrelation, and \nMC{} sets of surrogate series give, for each
+scale, the 95th percentile of the coherence under the null of no relationship.
+Cells above this threshold are significant at 5\%. Because about 5\% of the
+cells are significant by construction even under the null, and neighbouring cells
+are strongly dependent, the share of significant cells alone does not show that a
+coherence map is significant. A second, independent set of \nMC{} surrogates
+therefore gives the distribution of this share under the null, and the reported
+global $p$-value is the probability that chance produces a share at least as large
+as the observed one; the same is done for each band of periods. All random draws
+use a fixed seed.
+
+\paragraph{Volatility.} H4 is tested with a predictive regression of the log
+realized volatility on its own lag and on the lagged log levels of EPU and GPR,
+\begin{equation}
+\ln \text{RV}_t = a + \rho \ln \text{RV}_{t-1} + b_E \ln \text{EPU}_{t-1} + b_G \ln \text{GPR}_{t-1} + u_t ,
+\end{equation}
+with Newey--West standard errors, and with a contemporaneous version in changes.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 7 results
 \section{Results}\label{sec:results}
+
+Each result is first reported on the original sample with the 2022 data, then on
+the 2026 vintage of the same window (to isolate the effect of data revisions),
+on the extended sample to \lastMonth, and where possible on the \nNew{} months
+added since the thesis.
 
 \subsection{Stationarity}
 
-Table~\ref{tab:unitroot} confirms that the WTI price is non-stationary in levels:
-neither ADF ($p=0.19$) nor Phillips--Perron ($p=0.28$) rejects a unit root, and
-KPSS rejects stationarity ($p<0.01$). Evidence for the EPU level is mixed, while
-the GPR level is stationary --- it is an index that reverts after each spike. All
-log changes are clearly stationary. Regressions in levels would therefore risk
-being spurious, which is why every model below uses log changes.
+Table~\ref{tab:unitroot} confirms that the WTI price is non-stationary in levels.
+On the 2022 data neither ADF ($p=\adfWTIo$) nor Phillips--Perron ($p=\ppWTIo$)
+rejects a unit root; on the extended sample the two tests give $p=\adfWTIe$ and
+$p=\ppWTIe$, and KPSS rejects stationarity ($p\kpssWTIe$). Evidence for the EPU
+level is mixed, while the GPR level is stationary --- it is an index that reverts
+after each spike. All log changes are clearly stationary, and so is the log
+realized volatility of WTI (ADF $p\adfRVe$, KPSS $p\kpssRVe$). Regressions on
+price levels would therefore risk being spurious, which is why the models of
+price changes use log changes.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \caption{Unit-root and stationarity tests}
 \label{tab:unitroot}
 \begin{small}
 \input{tab/tab2_unitroot.tex}
 \end{small}
-\par\smallskip\parbox{0.92\textwidth}{\footnotesize ADF (lag length by AIC) and
+\par\smallskip\parbox{0.95\textwidth}{\footnotesize ADF (lag length by AIC) and
 Phillips--Perron: null of a unit root. KPSS: null of stationarity. All tests
-include a constant.}
+include a constant. RV: realized volatility.}
 \end{table}
 
-\subsection{Regressions}
+\subsection{Oil price changes and uncertainty (H1 and H2)}
 
 Table~\ref{tab:ols} reports the regressions. Column (1) reproduces the 2022
-specification: on the 266 available monthly changes, the EPU coefficient is
-$-0.065$ ($p=0.043$); the 2022 run, on a slightly different version of the
-workbook, reported $-0.054$ ($p=0.086$). Column (2) is the revised specification:
-a 1\% increase in economic policy uncertainty is associated with a 0.074\%
-fall in the oil price in the same month, significant at 5\% with robust standard
-errors ($p=0.026$). Geopolitical risk has no significant effect
-($\beta_G=0.020$, $p=0.27$).
+specification on the 2022 data: the EPU coefficient is $\bEPUrep$
+($p\pEPUrep$). The 2022 output reported $-0.054$ ($p=0.086$): the degrees of
+freedom in the 2022 Granger output imply one more monthly return than the 267
+price levels allow, so the return series used in 2022 differed slightly from the
+one rebuilt here.
 
-Column (3) adds lags. The contemporaneous EPU effect remains ($-0.085$,
-$p=0.016$) and is reinforced by a negative effect of the previous month's
-uncertainty ($-0.094$, $p=0.049$), while oil changes show positive momentum from
-one month to the next ($0.23$, $p<0.01$). The explanatory power remains modest
-($R^2=0.11$, of which only about 2 points come from contemporaneous
-uncertainty): uncertainty is a statistically robust but economically small
-companion of monthly oil price changes. H1 is supported; H2 is not.
+Column (2) is the revised specification on the 2022 data: a 1\% increase in
+economic policy uncertainty is associated with a $\bEPUo$\% change in the oil
+price in the same month ($p\pEPUo$), and geopolitical risk has no significant
+effect ($\beta_G=\bGPRo$, $p\pGPRo$). Column (3) repeats the estimate on the 2026
+vintage of the same window and gives practically the same numbers
+($\bEPUv$, $p\pEPUv$): the data revisions do not matter. Column (4) extends the
+sample to \lastMonth: the EPU effect is unchanged ($\bEPUe$) and more precisely
+estimated ($p\pEPUe$), and the GPR coefficient becomes larger and marginally
+significant ($\bGPRe$, $p\pGPRe$). Column (5) adds lags: the previous month's
+uncertainty adds a further negative effect ($\bEPUlagel$, $p\pEPUlagel$), and oil
+changes show positive momentum ($\bWTIlagel$, $p\pWTIlagel$). Column (6), finally,
+uses only the \nobsn{} months after the original sample: the EPU coefficient
+($\bEPUn$, $p\pEPUn$) is close to the full-sample estimate, while the GPR
+coefficient is larger ($\bGPRn$) but imprecise ($p\pGPRn$).
 
-\begin{table}[H]
+The explanatory power remains modest ($R^2=\rsqe$ in column 4): uncertainty is a
+statistically robust but economically small companion of monthly oil price
+changes, which are mostly driven by supply, inventories and global demand.
+
+\begin{table}[!htbp]
 \centering
-\caption{Oil price changes and uncertainty}
+\caption{Oil price changes and uncertainty: replication and extension}
 \label{tab:ols}
-\begin{small}
+\begin{footnotesize}
+\setlength{\tabcolsep}{4pt}
 \input{tab/tab3_ols.tex}
-\end{small}
-\par\smallskip\parbox{0.92\textwidth}{\footnotesize Dependent variable: monthly
+\end{footnotesize}
+\par\smallskip\parbox{0.95\textwidth}{\footnotesize Dependent variable: monthly
 change in WTI. Column (1): simple percentage changes and classical standard
-errors, as in 2022. Columns (2)--(3): log changes, Newey--West standard errors
+errors, as in 2022. Columns (2)--(6): log changes, Newey--West standard errors
 (6 lags). Standard errors in parentheses; $^{*}$, $^{**}$, $^{***}$: significance
 at 10\%, 5\%, 1\%.}
 \end{table}
 
-\subsection{Granger causality}
+Table~\ref{tab:robust} puts the extended-sample estimate to the test. Adding
+industrial production growth, core inflation and the change in global real
+activity barely moves the EPU coefficient ($\bEPUmac$, $p\pEPUmac$), and neither
+does dropping the pandemic months of March--June 2020 ($\bEPUcov$, $p\pEPUcov$),
+using the news-based EPU index ($\bEPUnews$, $p\pEPUnews$) or replacing WTI by
+Brent ($\bEPUbr$, $p\pEPUbr$). The VIX, however, changes the picture. Monthly
+changes in EPU and in the VIX are correlated ($\corrEPUVIX$), and once the
+change in the VIX is added the EPU coefficient falls to $\bEPUvix$ ($p\pEPUvix$),
+and to $\bEPUall$ with all controls. The negative association between oil and
+economic policy uncertainty is therefore not specific to \emph{policy}: it is
+largely shared with the financial-market uncertainty measured by the VIX. Two
+qualifications apply. The contemporaneous VIX may itself react to oil
+(a collapse of oil prices hits equity markets), so controlling for it can remove
+part of the effect of interest; with the VIX lagged one month instead, the EPU
+coefficient is $\bEPUlagvix$ ($p\pEPUlagvix$), close to the baseline. And over the months after March
+2022, EPU keeps its own negative association even given the VIX ($\bEPUvixn$,
+$p\pEPUvixn$), whereas over 2000--2022 it does not ($\bEPUvixo$, $p\pEPUvixo$).
 
-Table~\ref{tab:granger} reports the Granger tests. The AIC selects three lags
-for every pair, as in 2022, and the BIC one lag. Uncertainty helps forecast oil
-only weakly: EPU Granger-causes WTI at 5\% with one lag ($p=0.035$) but not with
-three ($p=0.135$), and GPR never does. In the other direction, oil price changes
-help forecast EPU at the margin ($p=0.049$ with three lags, $0.066$ with one),
-which is consistent with oil shocks feeding economic uncertainty. Oil does not
-Granger-cause GPR at 5\%. The 2022 tests are reproduced closely on the original
-simple changes ($p=0.145$, $0.176$ and $0.304$ for the three tests reported
-then); none of them was significant.
+Geopolitical risk is positively associated with oil in all columns of
+Table~\ref{tab:robust}, significantly so at 5\% for Brent ($\bGPRbr$,
+$p\pGPRbr$) and with all controls ($\bGPRall$, $p\pGPRall$). Over the months
+after March 2022 the Brent coefficient on GPR is $\bGPRbrn$ ($p\pGPRbrn$). H2
+thus receives some support once the post-2022 episodes are included, mainly for
+Brent, the benchmark most exposed to Middle East supply, but the effect remains
+small and imprecise.
 
-\begin{table}[H]
+\begin{table}[!htbp]
+\centering
+\caption{Robustness of the extended-sample estimates}
+\label{tab:robust}
+\begin{footnotesize}
+\setlength{\tabcolsep}{4pt}
+\input{tab/tab5_robust.tex}
+\end{footnotesize}
+\par\smallskip\parbox{0.95\textwidth}{\footnotesize Sample: January 2000 --
+\lastMonth, 2026 vintage, log changes, Newey--West standard errors (6 lags);
+constants not shown. Column (5) replaces the three-component EPU by the
+news-based index; column (6) replaces WTI by Brent. $^{*}$, $^{**}$, $^{***}$:
+significance at 10\%, 5\%, 1\%.}
+\end{table}
+
+\subsection{Predictive content: Granger causality}
+
+Table~\ref{tab:granger} reports the Granger tests. On the 2022 data the AIC
+selects \gEWAolag{} lags and the BIC \gEWBolag; uncertainty helps forecast oil only
+weakly: EPU Granger-causes WTI with one lag ($p\gEWBo$) but not with three
+($p\gEWAo$), and GPR never does. With the heteroskedasticity-robust test, even the
+one-lag EPU result disappears ($p\gEWBohc$). In the other direction, oil price
+changes help forecast EPU at the margin ($p\gWEAo$ with three lags; $p\gWEAohc$
+with the robust test), which is consistent with oil shocks feeding economic
+uncertainty. The extended sample gives the same picture: EPU predicts oil with
+one lag ($p\gEWBe$; robust $p\gEWBehc$), GPR does not ($p\gGWBe$), and oil
+predicts EPU at the margin ($p\gWEAe$; robust $p\gWEAehc$). The 2022 tests are
+reproduced closely on the original simple changes ($p\gRepEW$, $p\gRepGW$ and
+$p\gRepWG$ for the three tests reported then); none of them was significant.
+With the robust test, oil price changes also help forecast GPR at one lag
+($p\gWGBohc$ on the 2022 data, $p\gWGBehc$ on the extended sample), but not with
+the classical test; given the number of tests in Table~\ref{tab:granger}, I do
+not read much into this result.
+
+\begin{table}[!htbp]
 \centering
 \caption{Granger causality tests (log changes)}
 \label{tab:granger}
 \begin{small}
 \input{tab/tab4_granger.tex}
 \end{small}
-\par\smallskip\parbox{0.92\textwidth}{\footnotesize $X \nrightarrow Y$: null
-hypothesis that $X$ does not Granger-cause $Y$. $F$-tests from bivariate VARs;
-maximum lag 12.}
+\par\smallskip\parbox{0.95\textwidth}{\footnotesize $X \nrightarrow Y$: null
+hypothesis that $X$ does not Granger-cause $Y$. Lags chosen in a bivariate VAR
+(maximum 12). $p$ ($F$): classical $F$-test; $p$ (HC3): Wald test with HC3
+standard errors.}
 \end{table}
 
-\subsection{Time-varying correlation}
+\subsection{Crises in the time domain (H3)}
 
-Before turning to wavelets, Figure~\ref{fig:rolling} shows 36-month rolling
-correlations. The WTI--EPU correlation is negative on average ($-0.10$) and
-reaches its most negative value ($-0.46$) in the window ending in March 2020,
-when the pandemic hit both series at once. The WTI--GPR correlation fluctuates
-around zero (average $0.02$), with a positive peak ($0.36$) in the window ending
-in October 2008. A single full-sample coefficient ($-0.13$ for EPU, $0.02$ for
-GPR) therefore hides substantial variation over time.
+Table~\ref{tab:state} tests whether the association changes in recessions or
+after the original sample. In expansions the EPU coefficient is $\bEPUexp$
+($p\pEPUexp$); in NBER recession months the point estimate is much larger
+($\bEPUrec$) but, with only \nRec{} recession months, it is imprecise
+($p\pEPUrec$) and the interactions are jointly insignificant ($p\pRecJoint$).
+The regression therefore cannot confirm H3 on its own; the wavelet analysis below
+is better suited to it. After March 2022 the EPU effect is the same as before
+($\bEPUpost$, $p\pEPUpost$), and the GPR effect, larger after 2022
+($\bGPRpost$), is not significantly different from its earlier value
+($p\pGPRpostInt$); the relationship is stable across the two periods ($p\pPostJoint$
+for the joint test). Column (3) splits GPR into its two sub-indices: the
+positive association comes from geopolitical \emph{threats} ($\bThreats$,
+$p\pThreats$), not from \emph{acts} ($\bActs$, $p\pActs$).
+
+\begin{table}[!htbp]
+\centering
+\caption{State dependence and the type of geopolitical risk}
+\label{tab:state}
+\begin{footnotesize}
+\input{tab/tab6_state.tex}
+\end{footnotesize}
+\par\smallskip\parbox{0.95\textwidth}{\footnotesize Sample: January 2000 --
+\lastMonth, 2026 vintage, log changes, Newey--West standard errors; constants not
+shown. Column (1): $D_t$ is the NBER recession indicator. Column (2): $D_t=1$
+from April 2022. ``Effect when $D_t=1$'' is the sum of the main coefficient and
+the interaction. Column (3) replaces GPR by its threats and acts sub-indices.}
+\end{table}
+
+Figure~\ref{fig:rolling} shows 36-month rolling correlations. The WTI--EPU
+correlation is negative on average ($\rollEPUmean$) and reaches its most negative
+value ($\rollEPUmin$) in the window ending in \rollEPUminDate, when the pandemic
+hit both series at once. The WTI--GPR correlation fluctuates around zero (average
+$\rollGPRmean$) for most of the sample, but it rises after 2022 and reaches its
+highest value ($\rollGPRmax$) in the last window, ending in \rollGPRmaxDate. A
+single full-sample coefficient ($\corrEPUe$ for EPU, $\corrGPRe$ for GPR)
+therefore hides substantial variation over time.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{fig/fig4_rolling.pdf}
-\caption{36-month rolling correlation between monthly log changes of WTI and of EPU (solid) and GPR (dashed).}
+\includegraphics[width=\textwidth]{fig/fig5_rolling.pdf}
+\caption{36-month rolling correlation between monthly log changes of WTI and of
+EPU (solid) and GPR (dashed), 2026 vintage. Dotted line: March 2022.}
 \label{fig:rolling}
 \end{figure}
 
-\subsection{Wavelet coherence}
+\subsection{Wavelet coherence: when and at which horizons (H3)}\label{sec:wtcres}
 
-Figures~\ref{fig:wtcepu} and~\ref{fig:wtcgpr} show the wavelet coherence between
-oil price changes and changes in each uncertainty index. Darker areas indicate
-higher coherence; thick contours enclose regions significant at 5\%; the hatched
-area lies outside the cone of influence.
+Figure~\ref{fig:wtc2022} shows the wavelet coherence of oil with EPU and GPR on
+the 2022 data, Figure~\ref{fig:wtcext} on the extended sample, and
+Table~\ref{tab:wavelet} summarises every map: the share of the time--frequency
+plane (inside the cone of influence) where coherence is significant at 5\%, the
+global $p$-value of that share, the same share by band of periods, and the phase
+of the significant cells. Table~\ref{tab:episodes} breaks the extended-sample
+maps down by episode.
 
-\begin{figure}[htbp]
+\paragraph{Oil and economic policy uncertainty.} On the 2022 data, coherence is
+significant on \wEosig\% of the plane, against a median of \wEonullmed\% and a
+95th percentile of \wEonullq\% under the null of no relationship (global
+$p\wEop$): the map as a whole is significant. The co-movement is concentrated at
+periods of 8 to 16 months, where \wEobandb\% of the band is significant
+($p\wEobandbp$). The long periods (32--66 months, \wEobandd\%) lie close to the
+edge of the cone of influence and are not significant as a band
+($p\wEobanddp$). \wEoanti\% of the significant cells are in anti-phase, which
+matches the negative regression coefficient. At 8--16 months the significant
+regions fall in three episodes. In 2000--2004 (\epEoAsh\% of the episode's
+cells significant) and in 2007--2010 (\epEoBsh\%) the two series move in
+opposite directions and uncertainty leads: oil leads in only \epEoAbdld\% and
+\epEoBbdld\% of the significant cells of that band. In 2018--2021 (\epEoDsh\%)
+the movement is again in anti-phase, but oil leads in \epEoDbdld\% of the cells of that band:
+during the pandemic the collapse in oil demand and prices accompanied, and
+partly preceded, the surge in uncertainty. The 2026 vintage of the same window
+gives the same picture (\wEvsig\%, $p\wEvp$; panel~B of Table~\ref{tab:wavelet}).
+
+On the extended sample the significant share falls to \wEesig\% and the map as
+a whole is only marginally significant ($p\wEep$), but the 8--16-month band
+remains clearly so (\wEebandb\%, $p\wEebandbp$). The months after March 2022 add
+little coherence: \epEeEsh\% of the cells of 2022--2023 and \epEeFsh\% of those
+of 2024--\lastMonth{} are significant, against \epEeAsh\% in 2000--2004 and
+\epEeDsh\% in 2018--2021, and these cells lie mostly at periods of 2 to 8 months,
+a band that is not significant as a whole (Table~\ref{tab:episodes}). Their
+phase is the same as in 2000--2004 and 2007--2010: anti-phase, with uncertainty
+leading.
+
+\paragraph{Oil and geopolitical risk.} The coherence of oil with geopolitical
+risk is not distinguishable from chance: \wGosig\% of the plane is significant on
+the 2022 data ($p\wGop$) and \wGesig\% on the extended sample ($p\wGep$), and no
+band is significant at 5\%. The largest region covers 2000--2004 at periods of
+2 to 8 months (\epGeAsh\% of the episode's cells), mostly in phase, with oil
+moving first in \epGeAbdld\% of the cells --- the period of the 2001 attacks and
+of the wars in Afghanistan and Iraq. On the extended sample a region appears at periods of more than
+32 months over 2017--2022, in phase, but it lies close to the edge of the cone of
+influence and the band is not significant ($p\wGebanddp$). The 2022 invasion of
+Ukraine and the 2026 conflict involving Iran, despite their weight in the GPR
+index, add little coherence (\epGeEsh\% of the cells of 2022--2023 and
+\epGeFsh\% of those of 2024--\lastMonth); the 2026 episode, at the end of the
+sample, can only be assessed at short periods, since longer periods lie outside
+the cone of influence.
+
+\paragraph{Separating the two indices, and the VIX.} Figure~\ref{fig:pwtc}
+reports partial coherence. Controlling for geopolitical risk reduces the
+oil--EPU co-movement at 8--16 months but does not remove it (\wEpGebandb\% of the
+band, $p\wEpGebandbp$), so it is not a by-product of the geopolitical shocks that
+raise both indices. The oil--GPR coherence controlling for EPU remains
+indistinguishable from chance (\wGpEesig\%, $p\wGpEep$). Controlling for the
+VIX, however, brings the oil--EPU coherence down to \wEpVesig\% of the plane
+($p\wEpVep$), and to \wEpVebandb\% of the 8--16-month band, in line with the
+regression result: at the horizons where oil and EPU co-move, the VIX moves with
+them. The results are similar for Brent (\wBEesig\%, $p\wBEep$) and, at
+8--16 months, with the news-based EPU index (\wEnebandb\%, $p\wEnebandbp$).
+
+H3 is thus supported for economic policy uncertainty in a qualified form: its
+co-movement with oil is concentrated in the economy-driven crises of 2000--2004,
+2007--2010 and 2018--2021, at horizons of about one year, and it is shared with
+financial-market uncertainty. It is not supported for geopolitical risk.
+
+\begin{figure}[p]
 \centering
-\includegraphics[width=\textwidth]{fig/fig2_wtc_epu.pdf}
-\caption{Wavelet coherence between WTI and EPU (monthly log changes). Arrows
-are shown in significant regions: right = in phase, left = anti-phase.}
-\label{fig:wtcepu}
+\includegraphics[width=\textwidth]{fig/fig2_wtc_2022data.pdf}
+\caption{Wavelet coherence of monthly log changes, 2022 data, January 2000 --
+March 2022. Shading: coherence; black contours: significance at 5\% against red
+noise; pale area: outside the cone of influence. Arrows (significant cells only)
+give the phase: right = in phase, left = anti-phase, up = oil leads by a
+quarter cycle, down = uncertainty leads by a quarter cycle.}
+\label{fig:wtc2022}
 \end{figure}
 
-\paragraph{Oil and economic policy uncertainty.} Significant coherence covers
-11.5\% of the time--frequency plane inside the cone of influence --- more than
-twice the share expected under the null of no relationship. It is concentrated
-at 8--16-month periods (26\% of that band is significant) and, to a lesser
-extent, at 32--64 months (24\%), and it appears in three crisis episodes:
-\begin{itemize}
-\item \textbf{2001--2004} (8--16 months): anti-phase, with uncertainty leading
-oil --- rising uncertainty after the 2001 recession and 11 September is followed
-by weaker oil prices;
-\item \textbf{2007--2010} (8--16 months): the strongest and most coherent island,
-again anti-phase with uncertainty leading in nearly 90\% of significant cells ---
-the financial crisis raised uncertainty first and depressed oil demand
-afterwards;
-\item \textbf{2018--2021} (8--32 months): anti-phase, but with oil leading in
-about 80\% of significant cells --- during the pandemic the collapse in oil
-demand and prices accompanied, and partly preceded, the surge in uncertainty.
-\end{itemize}
-Across all significant cells, 77\% are in anti-phase, which matches the negative
-regression coefficients. At long horizons (32--64 months) the coherence of the
-mid-2000s and of 2014--2018 lies close to the edge of the cone of influence and
-should be read with caution.
-
-\begin{figure}[htbp]
+\begin{figure}[p]
 \centering
-\includegraphics[width=\textwidth]{fig/fig3_wtc_gpr.pdf}
-\caption{Wavelet coherence between WTI and GPR (monthly log changes).}
-\label{fig:wtcgpr}
+\includegraphics[width=\textwidth]{fig/fig3_wtc_extended.pdf}
+\caption{Wavelet coherence of monthly log changes, 2026 vintage, January 2000 --
+\lastMonth. Dashed line: March 2022. Conventions as in Figure~\ref{fig:wtc2022}.}
+\label{fig:wtcext}
 \end{figure}
 
-\paragraph{Oil and geopolitical risk.} Coherence with geopolitical risk is much
-weaker: only 4.1\% of the plane is significant, roughly what chance alone would
-produce. The one substantial region covers 2000--2004 at periods of 2--16
-months, the period of 11 September, the war in Afghanistan and the run-up to the
-Iraq war; within it, a third of the 2001--2002 window is significant. The phase
-there is close to $90^\circ$: the two series move with about a quarter-cycle
-shift rather than strictly together or apart. At 2--8 months oil tends to move
-first (about 70\% of significant cells), whereas at 8--16 months geopolitical
-risk tends to lead, so the direction of the link is not clear-cut. A small island appears
-around 2012 at about one year (the Arab Spring and the Libyan and Syrian
-conflicts). No significant coherence is found in 2008--2009, 2014--2016 or
-2020--2022.
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{fig/fig4_pwtc_extended.pdf}
+\caption{Partial wavelet coherence, 2026 vintage, January 2000 -- \lastMonth: (a)
+oil and EPU controlling for GPR; (b) oil and GPR controlling for EPU. Conventions
+as in Figure~\ref{fig:wtc2022}; significance is computed for the partial
+coherence itself.}
+\label{fig:pwtc}
+\end{figure}
 
-H3 is therefore supported for economic policy uncertainty, whose link with oil
-is concentrated in crises, and only partially for geopolitical risk, whose link
-is confined to the early 2000s.
+\begin{table}[p]
+\centering
+\caption{Wavelet coherence: significance and phase}
+\label{tab:wavelet}
+\begin{footnotesize}
+\setlength{\tabcolsep}{4pt}
+\input{tab/tab8_wavelet.tex}
+\end{footnotesize}
+\par\smallskip\parbox{0.95\textwidth}{\footnotesize \% sig.: share of the
+time--frequency plane inside the cone of influence where coherence is significant
+at 5\% against red noise (\nMC{} surrogates). $p$: global Monte Carlo $p$-value of
+that share (\nMC{} independent surrogates). Shares by band in bold when their own
+Monte Carlo $p$-value is below 0.05. Phase columns: share of significant cells in
+anti-phase and share in which oil leads. $X\mid Z$: partial coherence controlling
+for $Z$.}
+\end{table}
 
-\section{Comparison with the 2022 edition}\label{sec:compare}
+\begin{table}[p]
+\centering
+\caption{Coherence by episode, 2026 vintage}
+\label{tab:episodes}
+\begin{footnotesize}
+\input{tab/tab9_episodes.tex}
+\end{footnotesize}
+\par\smallskip\parbox{0.95\textwidth}{\footnotesize \% sig.: share of the
+episode's cells inside the cone of influence that are significant. Main band: band
+of periods (months) with the most significant cells in the episode; the number of
+those cells and their phase are reported. The 2024--2026 episode ends in
+\lastMonth.}
+\end{table}
+
+\subsection{Oil volatility (H4)}
+
+Table~\ref{tab:vol} relates the realized volatility of oil prices to uncertainty.
+Volatility is persistent (the coefficient on its own lag is $\vRhoe$), and once
+this persistence is accounted for, the lagged levels of EPU and GPR do not predict
+next month's volatility: on the extended sample the coefficients are $\vEPUe$
+($p\vpEPUe$) and $\vGPRe$ ($p\vpGPRe$), and the results are similar over
+2000--2022 and for Brent. The lagged VIX, by contrast, predicts oil volatility
+($\vVIX$, $p\vpVIX$), and even given the VIX neither index is significant at
+5\%. Within the month, however, volatility and uncertainty rise together: the
+elasticity of oil volatility to EPU is $\vcEPU$ ($p\vcpEPU$), and to GPR
+$\vcGPR$ ($p\vcpGPR$). H4 is supported as a contemporaneous co-movement, not as a
+predictive relationship: uncertainty indices do not anticipate oil volatility
+better than past volatility and the VIX do.
+
+\begin{table}[!htbp]
+\centering
+\caption{Oil realized volatility and uncertainty}
+\label{tab:vol}
+\begin{footnotesize}
+\setlength{\tabcolsep}{4pt}
+\input{tab/tab7_vol.tex}
+\end{footnotesize}
+\par\smallskip\parbox{0.95\textwidth}{\footnotesize Columns (1)--(4): log realized
+volatility on lagged log levels. Column (5): monthly change in log realized
+volatility on contemporaneous log changes of the indices. 2026 vintage;
+Newey--West standard errors (6 lags); constants not shown. $^{*}$, $^{**}$,
+$^{***}$: significance at 10\%, 5\%, 1\%.}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 8 after 2022
+\section{Do the conclusions hold after March 2022?}\label{sec:after2022}
+
+The original sample ends in March 2022, a month after the invasion of Ukraine.
+The \nNew{} months since then include the 2022 price spike (WTI peaked at
+US\$\wtiMaxNew{} in \wtiMaxNewMonth), the tariff shock of April 2025, when the
+three-component EPU reached its highest value since 2000 (\epuMaxS{} in
+\epuMaxSMonth) while the monthly average WTI price fell from US\$\wtiMarFive{} to
+US\$\wtiAprFive, and the 2026 conflict involving Iran, when the
+geopolitical-acts index reached \gpraMaxNew{} in \gpraMaxNewMonth{} and WTI rose
+from US\$\wtiFebSix{} in February to US\$\wtiMarSix{} in March. Table~\ref{tab:after}
+puts the main findings of the original sample next to their values on the
+extended sample and on the new months alone.
+
+\begin{table}[!htbp]
+\centering
+\caption{The main findings before and after March 2022}
+\label{tab:after}
+\begin{footnotesize}
+\begin{tabular}{@{}L{0.22\textwidth}L{0.15\textwidth}L{0.15\textwidth}L{0.16\textwidth}L{0.20\textwidth}@{}}
+\toprule
+Finding & 2000--2022 (2022 data) & 2000--2026 & Since April 2022 & Verdict \\
+\midrule
+EPU and oil move in opposite directions (H1), $\beta_E$ &
+$\bEPUo$ ($p\pEPUo$) & $\bEPUe$ ($p\pEPUe$) & $\bEPUn$ ($p\pEPUn$) &
+Holds; no change after 2022 ($p\pPostJoint$) \\[2pt]
+\ldots{} net of the VIX &
+$\bEPUvixo$ ($p\pEPUvixo$) & $\bEPUvix$ ($p\pEPUvix$) & $\bEPUvixn$ ($p\pEPUvixn$) &
+Shared with the VIX before 2022, specific to EPU after \\[2pt]
+GPR and oil move together (H2), $\beta_G$ &
+$\bGPRo$ ($p\pGPRo$) & $\bGPRe$ ($p\pGPRe$) & $\bGPRn$ ($p\pGPRn$) &
+Larger after 2022, but imprecise \\[2pt]
+\ldots{} Brent &
+-- & $\bGPRbr$ ($p\pGPRbr$) & $\bGPRbrn$ ($p\pGPRbrn$) &
+Significant for Brent on the full sample \\[2pt]
+Correlation of monthly changes, WTI--EPU / WTI--GPR &
+$\corrEPUo$ / $\corrGPRo$ & $\corrEPUe$ / $\corrGPRe$ & $\corrEPUn$ / $\corrGPRn$ &
+Stable for EPU, higher for GPR \\[2pt]
+EPU Granger-causes WTI (1 lag, robust $p$) &
+$p\gEWBohc$ & $p\gEWBehc$ & -- & Weak throughout \\[2pt]
+Wavelet coherence WTI--EPU, share significant &
+\wEosig\% ($p\wEop$) & \wEesig\% ($p\wEep$) &
+\epEeEsh\% (2022--23), \epEeFsh\% (2024--26) & Weaker after 2022, same phase \\[2pt]
+Wavelet coherence WTI--GPR, share significant &
+\wGosig\% ($p\wGop$) & \wGesig\% ($p\wGep$) &
+\epGeEsh\% (2022--23), \epGeFsh\% (2024--26) & Not significant \\
+\bottomrule
+\end{tabular}
+\end{footnotesize}
+\par\smallskip\parbox{0.95\textwidth}{\footnotesize Coefficients from
+Tables~\ref{tab:ols}, \ref{tab:robust} and~\ref{tab:state} (log changes,
+Newey--West standard errors). The joint test of no change after March 2022 is
+from column (2) of Table~\ref{tab:state}. Wavelet shares for the new months are
+shares of each episode's cells inside the cone of influence
+(Table~\ref{tab:episodes}). The row net of the VIX uses the 2026 vintage for
+2000--2022, since the 2022 data do not contain the VIX.}
+\end{table}
+
+Three conclusions follow. First, the negative association between oil and
+economic policy uncertainty is the same after March 2022 as before, and the
+interactions with the post-2022 period are jointly insignificant. Net of the VIX
+it is even clearer after 2022 than before: over 2000--2022 it was shared with
+financial-market uncertainty, whereas over the new months EPU keeps an effect of
+its own. Second, geopolitical risk has become more closely associated with oil:
+the correlation of monthly changes rose from $\corrGPRo$ to $\corrGPRn$, and the
+GPR coefficient is larger over the new months ($\bGPRn$ against $\bGPRo$). With
+\nobsn{} months, however, the estimate is imprecise ($p\pGPRn$) and not
+significantly different from the earlier one ($p\pGPRpostInt$). The episodes
+since 2022, a war in Europe and a conflict in the Gulf that disrupted shipping
+through the Strait of Hormuz \citep{eia2026apr}, are the kind of supply-side
+geopolitical shocks that H2 has in mind, and they are where the evidence for H2
+has gained some strength, mainly for Brent. Third, the wavelet evidence is not
+reinforced: the new months add little coherence, and only at short periods, so
+that over the whole sample the oil--EPU map is only marginally significant, while
+its 8--16-month band remains significant.
+
+In short, the original conclusions hold after 2022, with one shift in emphasis:
+geopolitical risk, which had no measurable effect on oil over 2000--2022, shows a
+modest positive association in the most recent years.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 9 comparison
+\section{Comparison of the three editions}\label{sec:compare}
 
 \begin{small}
-\begin{tabular}{@{}L{0.24\textwidth}L{0.33\textwidth}L{0.37\textwidth}@{}}
+\begin{tabular}{@{}L{0.16\textwidth}L{0.21\textwidth}L{0.24\textwidth}L{0.29\textwidth}@{}}
 \toprule
-Point & 2022 edition & Revised analysis (2026) \\
+Point & 2022 edition & Revised edition, v1 (2022 data) & This version (data to \lastMonth) \\
 \midrule
+Data & WTI, EPU, GPR, January 2000 -- March 2022 & Same data &
+Same data, plus the 2026 vintage to \lastMonth{} (\nNew{} more months); EPU
+identified as the three-component index; Brent, VIX, macroeconomic controls,
+realized volatility \\[2pt]
 Regression of oil on EPU and GPR & ``Not robust enough'' to draw conclusions &
-EPU negative and significant at 5\% with robust errors; GPR not significant;
-low explanatory power \\[2pt]
+EPU negative and significant at 5\% ($\bEPUo$); GPR not significant &
+EPU effect unchanged on the extended sample ($\bEPUe$) and robust to controls,
+the pandemic months, Brent and the news-based index; shared with the VIX before
+2022, not after; GPR weakly positive (Brent, threats) \\[2pt]
 Granger causality & Described as significant at 5\% (they were not) &
-Weak: EPU$\to$WTI only with one lag; marginal feedback WTI$\to$EPU; nothing for GPR \\[2pt]
+Weak: EPU$\to$WTI only with one lag; marginal feedback WTI$\to$EPU; nothing for GPR &
+Same on the extended sample; with robust tests the one-lag EPU result is
+borderline at best \\[2pt]
 EPU coherence & 2001--2005, 2008 cluster, 2016, Covid period &
-Confirmed for 2001--2004, 2007--2010 and 2018--2021; 2016 visible only at long
-horizons near the cone edge \\[2pt]
+2001--2004, 2007--2010 and 2018--2021 at 8--16 months; share of significant cells
+compared with 5\% &
+Map significant on the 2022 data ($p\wEop$), 8--16-month band significant on all
+samples; little coherence added after 2022; absorbed by the VIX \\[2pt]
 GPR coherence & After 2001, around 2004, and after Covid &
-Confirmed for 2000--2004 (plus a small island around 2012); no significant post-Covid coherence \\[2pt]
-Common horizon & ``8-to-10-month level'' for both &
-8--16 months for EPU in all three crises; for GPR only in 2001--2004 \\[2pt]
+2000--2004, plus a small island around 2012 & Not significant in any band, before
+or after 2022, also net of EPU \\[2pt]
 Direction & Not identifiable with wavelets &
-Mostly anti-phase for EPU; uncertainty leads in 2001--04 and 2007--10, oil leads in 2020 \\[2pt]
+Mostly anti-phase for EPU; uncertainty leads in 2001--04 and 2007--10, oil leads
+in 2020 & Confirmed with the phase of the smoothed coherency; after 2022,
+anti-phase with uncertainty leading \\[2pt]
+Volatility & In the title, not studied & Not studied &
+Uncertainty and oil volatility rise together within the month; uncertainty does
+not predict volatility beyond its own past and the VIX \\[2pt]
 Main message & Economic uncertainty matters more than geopolitical risk &
-Confirmed, and now supported by significance tests \\
+Confirmed, and supported by significance tests &
+Confirmed to \lastMonth, with two qualifications: the EPU link is largely shared
+with financial-market uncertainty, and geopolitical risk has gained some weight
+since 2022 \\
 \bottomrule
 \end{tabular}
 \end{small}
 
 \medskip
-The core intuition of the 2022 thesis survives: economic policy uncertainty, more
-than geopolitical risk, accompanies oil-market stress, and it does so mainly
-during crises. What changes is the strength of the evidence and its precision.
-The regression evidence is stronger than the original text concluded, once the
-model is estimated in log changes with appropriate standard errors; the Granger
-evidence is weaker than the original text stated; and the wavelet evidence for
-geopolitical risk is narrower than the 2022 reading of the figures suggested.
+The core intuition of the 2022 thesis survives both revisions and four more
+years of data: economic policy uncertainty, more than geopolitical risk,
+accompanies oil-market stress, and it does so mainly during crises, at horizons
+of about one year. What the revisions change is the strength and the reading of
+the evidence. The regression evidence is stronger than the 2022 text concluded;
+the Granger evidence is weaker than it stated; the wavelet evidence for
+geopolitical risk is narrower than the 2022 reading of the figures suggested. This
+second version adds that the oil--EPU link is to a large extent a link between
+oil and uncertainty in general, as measured by the VIX, and that it is visible in
+the volatility of oil prices as well as in their level.
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 10 conclusion
 \section{Conclusion}\label{sec:conclusion}
 
 This thesis set out to understand how economic and geopolitical uncertainty
-relate to oil prices in crisis times. Over 2000--2022, rising economic policy
-uncertainty is associated with falling oil prices, contemporaneously and with a
-one-month lag, and the association is concentrated in the early-2000s
-slowdown, the global financial crisis and the pandemic, at horizons of roughly
-one year. The timing differs by crisis: uncertainty led oil in 2001--2004 and
-2007--2010, whereas oil led during the pandemic, when a demand collapse hit
-prices directly. Geopolitical risk, despite its prominence in the media, has no
-average effect on monthly oil returns and a significant co-movement only in the
-2001--2003 sequence of attacks and wars.
+relate to oil prices in crisis times. Over 2000--2022, and still over
+2000--\lastMonth, rising economic policy uncertainty is associated with falling
+oil prices, contemporaneously and with a one-month lag. The association is
+concentrated in the early-2000s slowdown, the global financial crisis and the
+pandemic, at horizons of roughly one year. Its timing differs by crisis:
+uncertainty led oil in 2000--2004 and 2007--2010, whereas oil led during the
+pandemic, when a demand collapse hit prices directly. The association is not
+specific to \emph{policy} uncertainty: before 2022 it is largely shared with the
+uncertainty priced in equity options, and only after 2022 does EPU carry
+information of its own. Geopolitical risk, despite its prominence in the media,
+has at most a small positive association with oil, driven by threats rather than
+acts, visible mainly for Brent and in the most recent years, and no significant
+co-movement in the time--frequency domain. Finally, uncertainty and oil
+volatility rise together within the month, but uncertainty indices do not
+predict oil volatility.
 
 Three limits frame these findings. First, uncertainty explains a small share of
-monthly oil price changes; supply decisions, inventories and global demand
-remain the main drivers. Second, wavelet coherence and Granger tests describe
-co-movement and predictability, not structural causality. Third, the sample ends
-in March 2022, at the start of the war in Ukraine. Natural extensions are to
-extend the sample, to add macroeconomic controls such as inflation and industrial
-production, to compare WTI with Brent, and to study the tails of the oil return
-distribution with quantile methods, as in \citet{wang2022}.
+monthly oil price changes; supply decisions, inventories and global demand remain
+the main drivers. Second, regressions, Granger tests and wavelet coherence
+describe co-movement and predictability, not structural causality; identifying
+the shocks behind the co-movements, in the spirit of \citet{kilian2009}, would
+require a structural model. Third, the most recent episode, the 2026 conflict
+involving Iran, lies at the end of the sample, where only short horizons can be
+assessed. Natural extensions are to study the tails of the oil return
+distribution with quantile methods, as in \citet{wang2022}, and to revisit the
+post-2022 results when a longer sample is available.
 
 \section*{Reproducibility}
 \addcontentsline{toc}{section}{Reproducibility}
 
-All tables and figures are produced by \texttt{revised\_analysis.py} (Python 3,
-with pandas, statsmodels, arch, scipy, pycwt and matplotlib) from
-\texttt{data/thesis\_dataset\_with\_returns.csv}. The Monte Carlo significance
-of the wavelet coherence uses a fixed random seed, so the results are exactly
-reproducible.
+The analysis is produced by two scripts (Python 3, with pandas, numpy, scipy,
+statsmodels, arch, pycwt and matplotlib). \texttt{fetch\_data.py} downloads the
+source files from FRED, policyuncertainty.com and matteoiacoviello.com and builds
+the monthly 2026 vintage, together with a record of the last observation
+available at each source; the vintage is saved as
+\texttt{monthly\_vintage\_2026-12.csv} in the folder \texttt{data}.
+\texttt{revised\_analysis.py} reads this file and the 2022 data of the original
+thesis and writes every table, every figure, the file \texttt{results.json} and
+the file of numbers quoted in this text, so that no number is typed by hand. The
+Monte Carlo simulations use a fixed random seed and are exactly reproducible. The
+VIX is downloaded by \texttt{fetch\_data.py} but not redistributed.
 
 \begin{thebibliography}{99}
 \setlength{\itemsep}{1pt}\small
@@ -594,6 +1131,10 @@ Aguiar-Conraria, L. and Soares, M. J. (2014). The continuous wavelet transform:
 moving beyond uni- and bivariate analysis. \emph{Journal of Economic Surveys},
 28(2), 344--375.
 
+\bibitem[Andersen et~al.(2003)]{andersen2003}
+Andersen, T. G., Bollerslev, T., Diebold, F. X. and Labys, P. (2003). Modeling
+and forecasting realized volatility. \emph{Econometrica}, 71(2), 579--625.
+
 \bibitem[Antonakakis et~al.(2014)]{antonakakis2014}
 Antonakakis, N., Chatziantoniou, I. and Filis, G. (2014). Dynamic spillovers of
 oil price shocks and economic policy uncertainty. \emph{Energy Economics}, 44,
@@ -602,6 +1143,10 @@ oil price shocks and economic policy uncertainty. \emph{Energy Economics}, 44,
 \bibitem[Baker et~al.(2016)]{baker2016}
 Baker, S. R., Bloom, N. and Davis, S. J. (2016). Measuring economic policy
 uncertainty. \emph{Quarterly Journal of Economics}, 131(4), 1593--1636.
+
+\bibitem[Bloom(2009)]{bloom2009}
+Bloom, N. (2009). The impact of uncertainty shocks. \emph{Econometrica}, 77(3),
+623--685.
 
 \bibitem[Bourghelle et~al.(2021)]{bourghelle2021}
 Bourghelle, D., Jawadi, F. and Rozin, P. (2021). Oil price volatility in the
@@ -615,6 +1160,14 @@ Caldara, D. and Iacoviello, M. (2022). Measuring geopolitical risk.
 Dickey, D. A. and Fuller, W. A. (1979). Distribution of the estimators for
 autoregressive time series with a unit root. \emph{Journal of the American
 Statistical Association}, 74(366), 427--431.
+
+\bibitem[EIA(2026a)]{eia2026apr}
+U.S. Energy Information Administration (2026a). \emph{Short-Term Energy Outlook},
+April 2026. Washington, DC: EIA.
+
+\bibitem[EIA(2026b)]{eia2026nov}
+U.S. Energy Information Administration (2026b). \emph{Short-Term Energy Outlook},
+November 2026. Washington, DC: EIA.
 
 \bibitem[Granger(1969)]{granger1969}
 Granger, C. W. J. (1969). Investigating causal relations by econometric models
@@ -634,15 +1187,29 @@ Kilian, L. (2009). Not all oil price shocks are alike: disentangling demand and
 supply shocks in the crude oil market. \emph{American Economic Review}, 99(3),
 1053--1069.
 
+\bibitem[Kilian(2019)]{kilian2019}
+Kilian, L. (2019). Measuring global real economic activity: do recent critiques
+hold up to scrutiny? \emph{Economics Letters}, 178, 106--110.
+
 \bibitem[Kwiatkowski et~al.(1992)]{kpss1992}
 Kwiatkowski, D., Phillips, P. C. B., Schmidt, P. and Shin, Y. (1992). Testing
 the null hypothesis of stationarity against the alternative of a unit root.
 \emph{Journal of Econometrics}, 54(1--3), 159--178.
 
+\bibitem[MacKinnon and White(1985)]{mackinnon1985}
+MacKinnon, J. G. and White, H. (1985). Some heteroskedasticity-consistent
+covariance matrix estimators with improved finite sample properties.
+\emph{Journal of Econometrics}, 29(3), 305--325.
+
 \bibitem[Newey and West(1987)]{newey1987}
 Newey, W. K. and West, K. D. (1987). A simple, positive semi-definite,
 heteroskedasticity and autocorrelation consistent covariance matrix.
 \emph{Econometrica}, 55(3), 703--708.
+
+\bibitem[Ng and Chan(2012)]{ng2012}
+Ng, E. K. W. and Chan, J. C. L. (2012). Geophysical applications of partial
+wavelet coherence and multiple wavelet coherence. \emph{Journal of Atmospheric
+and Oceanic Technology}, 29(12), 1845--1853.
 
 \bibitem[Phillips and Perron(1988)]{phillips1988}
 Phillips, P. C. B. and Perron, P. (1988). Testing for a unit root in time series
@@ -665,6 +1232,12 @@ on quantile causality nonparametric test and wavelet coherence. \emph{Energy
 Strategy Reviews}, 41, 100851.
 
 \end{thebibliography}
+
+\paragraph{Data sources.} Baker, S. R., Bloom, N. and Davis, S. J., Economic Policy
+Uncertainty Index, www.policyuncertainty.com. Caldara, D. and Iacoviello, M.,
+Geopolitical Risk Index, www.matteoiacoviello.com/gpr.htm. Federal Reserve Bank
+of St.\ Louis, FRED (series MCOILWTICO, MCOILBRENTEU, DCOILWTICO, DCOILBRENTEU,
+INDPRO, CPILFESL, IGREA, USREC, VIXCLS). All accessed on 2 December 2026.
 
 \subsection*{Other sources cited in the 2022 edition}
 {\small

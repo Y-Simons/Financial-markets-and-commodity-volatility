@@ -2,3 +2,4 @@
 *.log
 *.out
 *.toc
+data/vix_monthly.csv

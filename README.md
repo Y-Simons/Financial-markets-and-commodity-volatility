@@ -9,7 +9,8 @@ programme). Thesis director: Ms Stepanyan. Final version: July 2022.
 original version, unchanged.
 
 📘 **[Revised edition, 2026 (PDF)](revised-edition-2026/Simons_EDHEC_thesis_revised-edition-2026.pdf)** —
-same question and data, corrected text and re-run analysis (see below).
+same question, corrected text, re-run analysis and data extended to October 2026
+(second version, December 2026; see below).
 
 ## Research question
 
@@ -61,23 +62,85 @@ Monthly series, January 2000 – March 2022 (267 observations):
 
 ## Revised edition (2026)
 
-[`revised-edition-2026/`](revised-edition-2026/) re-runs the analysis on the
-identical data in Python (`revised_analysis.py`, fully reproducible) with log
-changes, a full unit-root battery, robust standard errors, two-way Granger tests
-with lag selection, and wavelet coherence with Monte Carlo significance and phase
-(lead–lag) analysis. It also corrects errors of the 2022 text (an erratum is
-included). Main revised findings:
+[`revised-edition-2026/`](revised-edition-2026/) holds the revised edition of the
+thesis. It exists in two versions; the original thesis in [`thesis/`](thesis/) is
+never modified.
 
-- WTI is non-stationary in levels; all models use monthly log changes.
-- Economic policy uncertainty is negatively associated with oil price changes
-  (elasticity −0.074, HAC p = 0.026), with a further lagged effect; geopolitical
-  risk has no significant average effect.
-- Granger evidence is weak: EPU → WTI only with one lag (p = 0.035); the 2022
-  tests described as significant were not.
-- WTI–EPU coherence is concentrated in 2001–2004, 2007–2010 and 2018–2021 at
-  8–16-month horizons, mostly in anti-phase; uncertainty leads oil in the first
-  two episodes, oil leads during the pandemic. WTI–GPR coherence is confined to
-  2000–2004.
+| Version | Date | What it contains | Where to find it |
+|---|---|---|---|
+| Original thesis | July 2022 | R analysis, January 2000 – March 2022 | [`thesis/`](thesis/), [`code/`](code/), [`data/`](data/) |
+| Revised edition, v1 | November 2026 | Corrected text and erratum; analysis re-run in Python on the 2022 data | Git tag [`revised-edition-v1`](https://github.com/Y-Simons/Financial-markets-and-commodity-volatility/tree/revised-edition-v1/revised-edition-2026) — [PDF](https://github.com/Y-Simons/Financial-markets-and-commodity-volatility/blob/revised-edition-v1/revised-edition-2026/Simons_EDHEC_thesis_revised-edition-2026.pdf) |
+| Revised edition, v2 | December 2026 | v1 plus data extended to October 2026 and new analyses (below) | [`revised-edition-2026/`](revised-edition-2026/) |
+
+### What v1 added to the original
+
+- WTI is non-stationary in levels; all models use monthly log changes, with
+  heteroskedasticity- and autocorrelation-robust standard errors.
+- Granger tests in both directions with lag selection; the 2022 tests described
+  as significant were not.
+- Wavelet coherence with Monte Carlo significance, cone of influence and phase
+  (lead–lag) analysis.
+- An erratum to the 2022 text and a point-by-point comparison.
+
+### What v2 adds to v1
+
+- **Updated data.** WTI, EPU and GPR downloaded again from FRED,
+  policyuncertainty.com and matteoiacoviello.com (2 December 2026) and extended
+  to October 2026, i.e. 55 months after the original sample (war in Ukraine,
+  2025 tariff shock, 2026 conflict involving Iran). The original sample is kept
+  as the reference, and the 2022 data are compared with the current vintage.
+- **Index revisions documented.** The 2022 thesis used the *three-component* US
+  EPU index, which the website now labels "legacy" (the news-based index is now
+  the main series); the GPR search terms were changed in 2021, before the thesis,
+  so only preliminary values were revised.
+- **Robustness of the regressions**: macroeconomic controls, VIX, Brent,
+  news-based EPU, exclusion of the pandemic months, recession and post-2022
+  interactions, geopolitical threats versus acts; heteroskedasticity-robust
+  Granger tests.
+- **Partial wavelet coherence** (EPU net of GPR and vice versa, each net of the
+  VIX) and a **global Monte Carlo test** of each coherence map.
+- **Oil volatility**: realized volatility from daily prices, related to
+  uncertainty (the title of the thesis is about volatility).
+- **Corrections to v1** (erratum in the PDF): the phase is now computed from the
+  smoothed coherency, as the v1 text described (the lead–lag readings do not
+  change); the significance of each coherence map is tested instead of being
+  compared with 5%; the description of the EPU series and of the indices'
+  history is corrected.
+
+### Main findings of v2
+
+- A rise in US economic policy uncertainty goes with a fall in the oil price in
+  the same month: elasticity −0.074 on the 2022 data and −0.076 on the sample
+  extended to October 2026. The result survives macroeconomic controls, the
+  exclusion of the pandemic months, the news-based EPU index and Brent. Before
+  2022, however, it is largely shared with the VIX; after 2022 it is not.
+- Geopolitical risk has a small positive association with oil, significant at 5%
+  only for Brent and with controls, and driven by threats rather than acts. It is
+  larger after March 2022, but imprecisely estimated.
+- Wavelet coherence: the oil–EPU co-movement at horizons of 8 to 16 months
+  (2000–2004, 2007–2010, 2018–2021) is significant; the months since 2022 add
+  little. Coherence with geopolitical risk is not distinguishable from chance.
+- Uncertainty and oil volatility rise together within the month, but uncertainty
+  does not predict volatility.
+- Section 8 of the PDF states, finding by finding, what holds after March 2022.
+
+### Reproduce
+
+Python 3 with pandas, numpy, scipy, statsmodels, arch, pycwt, matplotlib,
+openpyxl and xlrd. The full run (1,000 Monte Carlo draws per coherence map)
+takes about twenty minutes; set the environment variable `N_MC` to a smaller
+number for a quick check.
+
+```
+python revised-edition-2026/fetch_data.py download raw/          # official sources, no account needed
+python revised-edition-2026/fetch_data.py build raw/ revised-edition-2026/data/
+python revised-edition-2026/revised_analysis.py                  # tables, figures, results.json
+```
+
+`data/monthly_vintage_2026-12.csv` is the 2026 vintage used in v2 (EPU: Baker,
+Bloom & Davis, policyuncertainty.com, free use with attribution; GPR: Caldara &
+Iacoviello, matteoiacoviello.com, CC BY; oil prices and controls: FRED). The VIX is
+not redistributed; `fetch_data.py` downloads it.
 
 ## Repository
 
@@ -85,7 +148,7 @@ included). Main revised findings:
 thesis/                final thesis (PDF, original)
 code/                  final R script used for the thesis
 data/                  input data (levels workbook, wavelet pairs, CSV with returns)
-revised-edition-2026/  revised edition (PDF), Python analysis, LaTeX source, figures, tables
+revised-edition-2026/  revised edition, v2 (PDF), Python scripts, 2026 data vintage, LaTeX source, figures, tables
 paper-2026/            2026 follow-up paper (draft)
 ```
 

@@ -1,0 +1,49 @@
+{
+ "DCOILWTICO": {
+  "first": "2000-01-04",
+  "last": "2026-11-24",
+  "n_days": 6367,
+  "min": -36.98,
+  "min_date": "2020-04-20",
+  "max": 145.31,
+  "max_date": "2008-07-03",
+  "nonpositive": {
+   "2020-04-20": -36.98
+  }
+ },
+ "DCOILBRENTEU": {
+  "first": "2000-01-04",
+  "last": "2026-11-24",
+  "n_days": 6516,
+  "min": 9.12,
+  "min_date": "2020-04-21",
+  "max": 143.95,
+  "max_date": "2008-07-03",
+  "nonpositive": {}
+ },
+ "last_observation_at_source": {
+  "WTI": "2026-10",
+  "Brent": "2026-10",
+  "EPU": "2026-11",
+  "EPU_news": "2026-11",
+  "GPR": "2026-11",
+  "GPR_threats": "2026-11",
+  "GPR_acts": "2026-11",
+  "IP": "2026-10",
+  "CORE_CPI": "2026-10",
+  "IGREA": "2026-09",
+  "USREC": "2026-11",
+  "RV_WTI": "2026-11",
+  "NDAYS_WTI": "2026-11",
+  "RV_Brent": "2026-11",
+  "NDAYS_Brent": "2026-11"
+ },
+ "missing_months_in_file": {
+  "CORE_CPI": [
+   "2025-10"
+  ],
+  "IGREA": [
+   "2026-10"
+  ]
+ }
+}
