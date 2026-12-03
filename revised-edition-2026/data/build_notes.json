@@ -9,6 +9,11 @@
   "max_date": "2008-07-03",
   "nonpositive": {
    "2020-04-20": -36.98
+  },
+  "returns_per_month": {
+   "min": 8,
+   "min_month": "2003-11",
+   "months_below_15": 22
   }
  },
  "DCOILBRENTEU": {
@@ -19,7 +24,12 @@
   "min_date": "2020-04-21",
   "max": 143.95,
   "max_date": "2008-07-03",
-  "nonpositive": {}
+  "nonpositive": {},
+  "returns_per_month": {
+   "min": 9,
+   "min_month": "2006-03",
+   "months_below_15": 15
+  }
  },
  "last_observation_at_source": {
   "WTI": "2026-10",

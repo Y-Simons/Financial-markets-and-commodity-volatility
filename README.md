@@ -95,11 +95,15 @@ never modified.
   so only preliminary values were revised.
 - **Robustness of the regressions**: macroeconomic controls, VIX, Brent,
   news-based EPU, exclusion of the pandemic months, recession and post-2022
-  interactions, geopolitical threats versus acts; heteroskedasticity-robust
-  Granger tests.
-- **Partial wavelet coherence** (EPU net of GPR and vice versa, each net of the
-  VIX) and a **global Monte Carlo test** of each coherence map.
-- **Oil volatility**: realized volatility from daily prices, related to
+  interactions (including a fully interacted model with the VIX), geopolitical
+  threats versus acts with a test of their equality, alternative standard errors
+  for GPR; heteroskedasticity-robust Granger tests.
+- **Wavelets**: partial wavelet coherence (EPU net of GPR and vice versa, each
+  net of the VIX) tested against conditional surrogates; a **global Monte Carlo
+  test** of each coherence map; a Holm adjustment of the band tests; mean phase
+  and lead in months for each episode.
+- **Oil volatility**: realized volatility from daily prices (dividing by the
+  business days the returns span, since the daily series has gaps), related to
   uncertainty (the title of the thesis is about volatility).
 - **Corrections to v1** (erratum in the PDF): the phase is now computed from the
   smoothed coherency, as the v1 text described (the lead–lag readings do not
@@ -112,14 +116,18 @@ never modified.
 - A rise in US economic policy uncertainty goes with a fall in the oil price in
   the same month: elasticity −0.074 on the 2022 data and −0.076 on the sample
   extended to October 2026. The result survives macroeconomic controls, the
-  exclusion of the pandemic months, the news-based EPU index and Brent. Before
-  2022, however, it is largely shared with the VIX; after 2022 it is not.
-- Geopolitical risk has a small positive association with oil, significant at 5%
-  only for Brent and with controls, and driven by threats rather than acts. It is
-  larger after March 2022, but imprecisely estimated.
+  exclusion of the pandemic months, the news-based EPU index and Brent. It is,
+  however, largely shared with the VIX: given the VIX, the EPU coefficient is
+  close to zero over 2000–2022; it is negative again after 2022, but the
+  difference between the two periods is not significant.
+- Geopolitical risk has a small positive association with oil that is borderline
+  and not robust to the choice of standard errors. Its point estimate is larger
+  for threats than for acts, but the two are not statistically distinguishable,
+  and it is larger after March 2022, but imprecisely estimated.
 - Wavelet coherence: the oil–EPU co-movement at horizons of 8 to 16 months
-  (2000–2004, 2007–2010, 2018–2021) is significant; the months since 2022 add
-  little. Coherence with geopolitical risk is not distinguishable from chance.
+  (2000–2004, 2007–2010, 2018–2021) is significant, also after adjustment for
+  multiple testing; the months since 2022 add little. Coherence with geopolitical
+  risk is not distinguishable from chance.
 - Uncertainty and oil volatility rise together within the month, but uncertainty
   does not predict volatility.
 - Section 8 of the PDF states, finding by finding, what holds after March 2022.
@@ -127,20 +135,25 @@ never modified.
 ### Reproduce
 
 Python 3 with pandas, numpy, scipy, statsmodels, arch, pycwt, matplotlib,
-openpyxl and xlrd. The full run (1,000 Monte Carlo draws per coherence map)
-takes about twenty minutes; set the environment variable `N_MC` to a smaller
-number for a quick check.
+openpyxl and xlrd. The data vintage of 2 December 2026 is in the repository; only
+the VIX, which is not redistributed, has to be downloaded:
 
 ```
-python revised-edition-2026/fetch_data.py download raw/          # official sources, no account needed
-python revised-edition-2026/fetch_data.py build raw/ revised-edition-2026/data/
-python revised-edition-2026/revised_analysis.py                  # tables, figures, results.json
+python revised-edition-2026/fetch_data.py vix revised-edition-2026/data/   # VIX only, for the months of the vintage
+python revised-edition-2026/revised_analysis.py                            # tables, figures, results.json
 ```
 
-`data/monthly_vintage_2026-12.csv` is the 2026 vintage used in v2 (EPU: Baker,
-Bloom & Davis, policyuncertainty.com, free use with attribution; GPR: Caldara &
-Iacoviello, matteoiacoviello.com, CC BY; oil prices and controls: FRED). The VIX is
-not redistributed; `fetch_data.py` downloads it.
+The full run (1,000 Monte Carlo draws per coherence map, including the
+conditional draws for partial coherence) took about 16 minutes on a laptop; set
+the environment variable `N_MC` to a smaller number for a quick check. To rebuild the data from the sources, run
+`fetch_data.py download raw/` and then `fetch_data.py build raw/ <new folder>/`:
+the result reflects the data published on the day it is run, which differ from
+the 2026 vintage once the sources add or revise values, so `build` refuses to
+overwrite the vintage.
+
+`revised-edition-2026/data/monthly_vintage_2026-12.csv` is the 2026 vintage used
+in v2 (sources and licences in
+[`revised-edition-2026/data/SOURCES.md`](revised-edition-2026/data/SOURCES.md)).
 
 ## Repository
 
@@ -166,7 +179,14 @@ DCC-GARCH and a quantile causality test.
 ## Data credits
 
 - Baker, S. R., Bloom, N. & Davis, S. J. (2016). *Measuring Economic Policy
-  Uncertainty.* Quarterly Journal of Economics.
+  Uncertainty.* Quarterly Journal of Economics. Data: www.policyuncertainty.com,
+  Creative Commons Attribution 4.0.
 - Caldara, D. & Iacoviello, M. (2022). *Measuring Geopolitical Risk.* American
-  Economic Review.
+  Economic Review. Data: www.matteoiacoviello.com/gpr.htm, Creative Commons BY.
 - WTI spot price: U.S. Energy Information Administration, via FRED.
+- Revised edition: Federal Reserve Bank of Dallas, Index of Global Real Economic
+  Activity [IGREA], retrieved from FRED (citation requested); Federal Reserve Bank
+  of St. Louis, NBER based Recession Indicators for the United States from the
+  Period following the Peak through the Trough [USREC], retrieved from FRED
+  (citation required). Full list in
+  [`revised-edition-2026/data/SOURCES.md`](revised-edition-2026/data/SOURCES.md).

@@ -59,7 +59,7 @@ def M(name, value):
 
 
 def f(x, nd=2):
-    return f"{x:.{nd}f}"
+    return f"{round(x, nd) + 0.0:.{nd}f}"  # + 0.0 turns -0.0 into 0.0
 
 
 def fp(p):
@@ -151,6 +151,9 @@ if notes:
     M("wtiDailyMinDate", pd.Timestamp(w["min_date"]).strftime("%-d %B %Y") if os.name != "nt"
       else pd.Timestamp(w["min_date"]).strftime("%#d %B %Y"))
     M("nNonPos", str(len(w["nonpositive"])))
+    M("nGapMonths", str(w["returns_per_month"]["months_below_15"]))
+    M("gapMinRet", str(w["returns_per_month"]["min"]))
+    M("gapMinMonth", month(w["returns_per_month"]["min_month"] + "-01"))
 
 # --------------------------------------------------------------------------- data vintages
 vint = {}
@@ -477,6 +480,30 @@ M("bEPUvixn", b(r_vix_n, "dEPU")); M("pEPUvixn", pv(r_vix_n, "dEPU"))
 M("bGPRbrn", b(r_br_n, "dGPR")); M("pGPRbrn", pv(r_br_n, "dGPR"))
 M("corrEPUVIX", f(R["corr_dEPU_dVIX"]))
 
+# does the EPU coefficient given the VIX differ after March 2022? fully interacted model
+Xv = S2[base + ["dVIX"]].copy()
+Xv["POST"] = S2["POST"]
+for c in base + ["dVIX"]:
+    Xv[c + "_POST"] = S2[c] * S2["POST"]
+r_vix_int = fit(S2["dWTI"], Xv)
+R["robust"]["vix_post_interacted"] = {"coef": coefs(r_vix_int), "nobs": int(r_vix_int.nobs)}
+M("bEPUvixInt", b(r_vix_int, "dEPU_POST")); M("pEPUvixInt", pv(r_vix_int, "dEPU_POST"))
+
+
+# sensitivity of the GPR p-values to the covariance estimator (t distribution with HAC, HC3)
+def gpr_p_variants(y, X):
+    d_ = pd.concat([y.rename("y"), X], axis=1).dropna()
+    Xc = sm.add_constant(d_.drop(columns="y"))
+    return {"hac_t": float(sm.OLS(d_["y"], Xc).fit(cov_type="HAC", cov_kwds={"maxlags": 6}, use_t=True).pvalues["dGPR"]),
+            "hc3": float(sm.OLS(d_["y"], Xc).fit(cov_type="HC3").pvalues["dGPR"])}
+
+
+R["robust"]["gpr_p_variants"] = {"brent": gpr_p_variants(S2["dBrent"], S2[base]),
+                                  "macro_vix": gpr_p_variants(S2["dWTI"], S2[base + macro + ["dVIX"]])}
+M("pGPRbrT", fp(R["robust"]["gpr_p_variants"]["brent"]["hac_t"]))
+M("pGPRbrHC", fp(R["robust"]["gpr_p_variants"]["brent"]["hc3"]))
+M("pGPRallHC", fp(R["robust"]["gpr_p_variants"]["macro_vix"]["hc3"]))
+
 # --------------------------------------------------------------------------- Table 6: state dependence
 Xs = S2[base].copy()
 Xs["REC"] = S2["REC"]
@@ -535,6 +562,11 @@ M("bActs", b(s3, "dGPR_acts")); M("pActs", pv(s3, "dGPR_acts"))
 M("bThreats", b(s3, "dGPR_threats")); M("pThreats", pv(s3, "dGPR_threats"))
 M("bActsBr", b(s3b, "dGPR_acts")); M("pActsBr", pv(s3b, "dGPR_acts"))
 M("bThreatsBr", b(s3b, "dGPR_threats")); M("pThreatsBr", pv(s3b, "dGPR_threats"))
+# test that threats and acts have the same coefficient
+st["acts_threats"]["p_equal"] = float(np.squeeze(s3.t_test("dGPR_threats - dGPR_acts = 0").pvalue))
+st["acts_threats_brent"]["p_equal"] = float(np.squeeze(s3b.t_test("dGPR_threats - dGPR_acts = 0").pvalue))
+M("pThrActs", fp(st["acts_threats"]["p_equal"]))
+M("pThrActsBr", fp(st["acts_threats_brent"]["p_equal"]))
 M("bEPUexp", b(s1, "dEPU")); M("pEPUexp", pv(s1, "dEPU"))
 M("bEPUrec", f(st["rec"]["epu_in_rec"][0], 3)); M("pEPUrec", fp(st["rec"]["epu_in_rec"][2]))
 M("pEPUrecInt", pv(s1, "dEPU_REC"))
@@ -693,8 +725,8 @@ def smooth(Z, sj):
 class Spec:
     """Smoothed auto- and cross-wavelet spectra of a set of series."""
 
-    def __init__(self, data):
-        self.W = {}
+    def __init__(self, data, pre=None):
+        self.W = dict(pre or {})
         for k, x in data.items():
             self.W[k], self.sj, self.freq, self.coi = cwt(x)
         self.cache = {}
@@ -726,21 +758,57 @@ def ar1_surrogate(rng, g, nobs, burn=300):
     return signal.lfilter([1.0], [1.0, -g], e)[burn:]
 
 
+def standardise(x):
+    x = np.asarray(x, float)
+    return (x - x.mean()) / x.std()
+
+
 def wavelet_block(data, configs, seed):
     """Observed coherence, per-scale 95% thresholds from AR(1) surrogates (pass 1) and the null
-    distribution of the significant share of the time-frequency plane (pass 2, independent draws)."""
+    distribution of the significant share of the time-frequency plane (pass 2, independent draws).
+    For a partial coherence x-y given z, the surrogates are conditional: z is kept as observed, and
+    x and y are each rebuilt as their contemporaneous linear projection on z plus an AR(1) residual
+    with the autocorrelation and variance of the observed residual. The null hypothesis is then that
+    x and y are unrelated once their common dependence on z is accounted for. These conditional
+    draws use their own random stream, so the bivariate results do not depend on them."""
     obs = Spec(data)
     nobs = len(next(iter(data.values())))
     period = 1 / obs.freq
     inside = period[:, None] <= obs.coi[None, :]
-    g = {k: float(pycwt.ar1((x - np.mean(x)) / np.std(x))[0]) for k, x in data.items()}
+    g = {k: float(pycwt.ar1(standardise(x))[0]) for k, x in data.items()}
+    cond = {}
+    for c, (x, y, z) in configs.items():
+        if z is None:
+            continue
+        zs = standardise(data[z])
+        par = {}
+        for v in (x, y):
+            xv = standardise(data[v])
+            beta = float(np.dot(zs, xv) / np.dot(zs, zs))
+            e = xv - beta * zs
+            par[v] = (beta, float(pycwt.ar1(standardise(e))[0]), float(e.std()))
+        cond[c] = (zs, par)
+    rng_c = np.random.default_rng(seed + 1000)
+
+    def draw(c, sp):
+        x, y, z = configs[c]
+        if z is None:
+            return sp
+        zs, par = cond[c]
+        new = {}
+        for v in (x, y):
+            beta, ge, se = par[v]
+            u = ar1_surrogate(rng_c, ge, nobs)
+            new[v] = beta * zs + se * u / u.std()
+        return Spec(new, pre={z: obs.W[z]})
+
     nb = 2000
     hist = {c: np.zeros((len(period), nb)) for c in configs}
     rng = np.random.default_rng(seed)
     for _ in range(N_MC):
         sp = Spec({k: ar1_surrogate(rng, g[k], nobs) for k in data})
         for c, (x, y, z) in configs.items():
-            r2 = np.abs(sp.coherency(x, y, z)) ** 2
+            r2 = np.abs(draw(c, sp).coherency(x, y, z)) ** 2
             idx_ = np.minimum((r2 * nb).astype(int), nb - 1)
             for s in range(len(period)):
                 hist[c][s] += np.bincount(idx_[s, inside[s]], minlength=nb)
@@ -754,7 +822,7 @@ def wavelet_block(data, configs, seed):
     for k_ in range(N_MC):
         sp = Spec({k: ar1_surrogate(rng, g[k], nobs) for k in data})
         for c, (x, y, z) in configs.items():
-            sig = (np.abs(sp.coherency(x, y, z)) ** 2 > thr[c][:, None]) & inside
+            sig = (np.abs(draw(c, sp).coherency(x, y, z)) ** 2 > thr[c][:, None]) & inside
             null[c]["total"][k_] = sig.sum() / inside.sum()
             for bn, m in bmask.items():
                 null[c][bn][k_] = sig[m].sum() / max(1, inside[m].sum())
@@ -772,6 +840,26 @@ def wti_leads(a):
     # phase = phase(WTI) - phase(other), calibrated below: (0, pi/2) in phase and WTI leads;
     # (-pi, -pi/2) anti-phase and WTI leads; (-pi/2, 0) in phase, other leads; (pi/2, pi) anti-phase, other leads
     return ((a > 0) & (a < np.pi / 2)) | (a < -np.pi / 2)
+
+
+def lead_months(a, per):
+    """Lead of oil over the other series, in months (negative: the other series leads). The phase is
+    first brought back to (-pi/2, pi/2) by removing the anti-phase half cycle, then converted into
+    time at the period of the cell: lead = phase / (2 pi) x period."""
+    a = np.where(np.abs(a) > np.pi / 2, a - np.pi * np.sign(a), a)
+    return a / (2 * np.pi) * per
+
+
+def holm(ps):
+    """Holm-adjusted p-values for a family of tests."""
+    ps = np.asarray(ps, float)
+    order = np.argsort(ps)
+    adj = np.empty_like(ps)
+    run = 0.0
+    for rank, i in enumerate(order):
+        run = max(run, min(1.0, (len(ps) - rank) * ps[i]))
+        adj[i] = run
+    return [float(v) for v in adj]
 
 
 def summarise(res, period, inside, dates):
@@ -794,6 +882,9 @@ def summarise(res, period, inside, dates):
         s["bands"][bn] = {"share": share, "p": p_, "n": int(sb.size), "years": yrs,
                           "antiphase": float(np.mean(np.abs(sb) > np.pi / 2)) if sb.size else None,
                           "wti_leads": float(np.mean(wti_leads(sb))) if sb.size else None}
+    # Holm correction across the bands of the map
+    for bn, ph_ in zip(BANDS, holm([s["bands"][bn]["p"] for bn in BANDS])):
+        s["bands"][bn]["p_holm"] = ph_
     s["episodes"] = {}
     for en, (a, b_) in EPIS.items():
         mt = np.asarray((dates >= a) & (dates <= b_ + "-28"))
@@ -810,10 +901,12 @@ def summarise(res, period, inside, dates):
             cells = sig & m[:, None] & mt[None, :]
             sb = ph[cells]
             if sb.size >= 10:
+                pc = np.broadcast_to(period[:, None], ph.shape)[cells]
                 ep["bands"][bn] = {"n": int(sb.size),
                                    "mean_phase_deg": float(np.degrees(np.angle(np.mean(np.exp(1j * sb))))),
                                    "antiphase": float(np.mean(np.abs(sb) > np.pi / 2)),
                                    "wti_leads": float(np.mean(wti_leads(sb))),
+                                   "mean_lead_months": float(np.mean(lead_months(sb, pc))),
                                    "max_coh": float(r2[cells].max())}
         s["episodes"][en] = ep
     return s
@@ -934,31 +1027,52 @@ with open(TAB / "tab8_wavelet.tex", "w") as fh:
 
             def bcell(bn):
                 v_ = pct(bb[bn]["share"], 0)
-                return f"\\textbf{{{v_}}}" if bb[bn]["p"] < 0.05 else v_
+                return f"\\textbf{{{v_}}}" if bb[bn]["p_holm"] < 0.05 else v_
             ap = pct(s["antiphase"], 0) if s["antiphase"] is not None else "--"
             wl = pct(s["wti_leads"], 0) if s["wti_leads"] is not None else "--"
             fh.write(f"{lab[c]} & {pct(s['share_sig'])} & {tp(s['p_global'])} & " +
                      " & ".join(bcell(bn) for bn in BANDS) + f" & {ap} & {wl} \\\\\n")
     fh.write("\\bottomrule\n\\end{tabular}\n")
 
-# episode table (2026 vintage, full sample)
+# multiple testing across bands
+band_p = [(tag, c, bn, s_["bands"][bn]["p"], s_["bands"][bn]["p_holm"])
+          for tag in R["wtc"] for c, s_ in R["wtc"][tag].items() if isinstance(s_, dict) and "bands" in s_
+          for bn in BANDS]
+R["wavelet_band_tests"] = {"n": len(band_p), "n_p_below_5pct": sum(p < 0.05 for *_, p, _h in band_p),
+                           "n_holm_below_5pct": sum(h < 0.05 for *_, h in band_p)}
+M("nBandTests", str(R["wavelet_band_tests"]["n"]))
+M("nBandSig", str(R["wavelet_band_tests"]["n_p_below_5pct"]))
+M("nBandSigHolm", str(R["wavelet_band_tests"]["n_holm_below_5pct"]))
+
+
+def signed(x, nd=1):
+    return f"${round(x, nd) + 0.0:+.{nd}f}$"
+
+
+# episode table: 2022 data and 2026 vintage
 with open(TAB / "tab9_episodes.tex", "w") as fh:
-    fh.write("\\begin{tabular}{llrrrrr}\n\\toprule\n"
-             "Pair & Episode & \\% sig. & Main band & Cells & \\% anti-phase & \\% WTI leads \\\\\n\\midrule\n")
-    for c in ["WTI-EPU", "WTI-GPR"]:
-        first = True
-        for en, ep in R["wtc"]["S2"][c]["episodes"].items():
-            if not ep["bands"]:
-                main = "--"
-                fh.write(f"{lab[c] if first else ''} & {en.replace('-', '--')} & {pct(ep['share'], 0)} & -- & -- & -- & -- \\\\\n")
-            else:
-                bn = max(ep["bands"], key=lambda k: ep["bands"][k]["n"])
-                e_ = ep["bands"][bn]
-                fh.write(f"{lab[c] if first else ''} & {en.replace('-', '--')} & {pct(ep['share'], 0)} & "
-                         f"{bn.replace('-', '--')} & {e_['n']} & {pct(e_['antiphase'], 0)} & {pct(e_['wti_leads'], 0)} \\\\\n")
-            first = False
-        if c == "WTI-EPU":
-            fh.write("\\midrule\n")
+    fh.write("\\begin{tabular}{llrrrrrrr}\n\\toprule\n"
+             " & & & Main & & \\% anti- & \\% WTI & Mean & Lead \\\\\n"
+             "Pair & Episode & \\% sig. & band & Cells & phase & leads & phase ($^\\circ$) & (months) \\\\\n")
+    for tag, title in [("S0", "A. 2022 data, January 2000 -- March 2022"),
+                       ("S2", f"B. 2026 vintage, January 2000 -- {month(LAST)}")]:
+        fh.write(f"\\midrule\n\\multicolumn{{9}}{{l}}{{\\emph{{{title}}}}} \\\\\n")
+        for c in ["WTI-EPU", "WTI-GPR"]:
+            first = True
+            for en, ep in R["wtc"][tag][c]["episodes"].items():
+                if tag == "S0" and en in ("2022-2023", "2024-2026"):
+                    continue
+                lead_ = lab[c] if first else ""
+                if not ep["bands"]:
+                    fh.write(f"{lead_} & {en.replace('-', '--')} & {pct(ep['share'], 0)} & -- & -- & -- & -- & -- & -- \\\\\n")
+                else:
+                    bn = max(ep["bands"], key=lambda k: ep["bands"][k]["n"])
+                    e_ = ep["bands"][bn]
+                    fh.write(f"{lead_} & {en.replace('-', '--')} & {pct(ep['share'], 0)} & "
+                             f"{bn.replace('-', '--')} & {e_['n']} & {pct(e_['antiphase'], 0)} & "
+                             f"{pct(e_['wti_leads'], 0)} & ${f(e_['mean_phase_deg'], 0)}$ & "
+                             f"{signed(e_['mean_lead_months'])} \\\\\n")
+                first = False
     fh.write("\\bottomrule\n\\end{tabular}\n")
 
 W = R["wtc"]
@@ -979,6 +1093,7 @@ for tag, sfx in [("S0", "o"), ("S1", "v"), ("S2", "e")]:
         for bn, bl in [("2-8", "a"), ("8-16", "b"), ("16-32", "c"), ("32-66", "d")]:
             M(f"w{cn}{sfx}band{bl}", pct(s["bands"][bn]["share"], 0))
             M(f"w{cn}{sfx}band{bl}p", fp(s["bands"][bn]["p"]))
+            M(f"w{cn}{sfx}band{bl}h", fp(s["bands"][bn]["p_holm"]))
 EPL = dict(zip(EPIS, "ABCDEF"))
 for tag, sfx in [("S0", "o"), ("S2", "e")]:
     for c, cn in [("WTI-EPU", "E"), ("WTI-GPR", "G")]:
@@ -993,6 +1108,8 @@ for tag, sfx in [("S0", "o"), ("S2", "e")]:
                 M(nm + "bd", bn.replace("-", "--"))
                 M(nm + "bdan", pct(ep["bands"][bn]["antiphase"], 0))
                 M(nm + "bdld", pct(ep["bands"][bn]["wti_leads"], 0))
+                M(nm + "bdph", f(ep["bands"][bn]["mean_phase_deg"], 0))
+                M(nm + "bdlag", f(abs(ep["bands"][bn]["mean_lead_months"]), 1))
             u_ = W[tag][c]["unsmoothed_phase"]["episodes"].get(en, {})
             if "all" in u_:
                 M(nm + "uan", pct(u_["all"]["antiphase"], 0))
