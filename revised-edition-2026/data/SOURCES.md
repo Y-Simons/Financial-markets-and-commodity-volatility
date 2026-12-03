@@ -50,3 +50,15 @@ from the repository.
 - Other series: U.S. Energy Information Administration and Board of Governors of
   the Federal Reserve System / Bureau of Labor Statistics, retrieved from FRED,
   Federal Reserve Bank of St. Louis.
+
+## Extension (pre-registered, see `../analysis_plan_extension.md`)
+
+Built by `../fetch_extension.py`. The daily EPU and GPR files and the structural
+shocks were downloaded on 3 December 2026; the oil prices and the monthly EPU and
+GPR come from the downloads of 2 December 2026 used for the 2026 vintage.
+
+| File | Content | Source | Redistributed |
+|---|---|---|---|
+| `monthly_long.csv` | WTI (FRED `MCOILWTICO`), three-component EPU, GPR, January 1986 – October 2026 | as above | yes |
+| `weekly.csv` | Weeks ending on Friday, 2000 – 30 October 2026: last daily WTI price of the week (FRED `DCOILWTICO`), average of the daily news-based EPU (policyuncertainty.com, `All_Daily_Policy_Data.csv`, CC BY 4.0) and of the daily GPR (matteoiacoviello.com, `data_gpr_daily_recent.xls`, CC BY) | as stated | yes |
+| `shocks_monthly.csv` | Baumeister & Hamilton (2019) oil supply, economic activity, consumption demand and inventory demand shocks (posterior medians, Christiane Baumeister's data page, data to June 2026); Känzig (2021) oil supply news shock (github.com/dkaenzig/oilsupplynews, vintage 2025M12) | as stated | no: the source files carry no licence; `fetch_extension.py build ... --shocks-only` rebuilds it |

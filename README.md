@@ -105,6 +105,12 @@ never modified.
 - **Oil volatility**: realized volatility from daily prices (dividing by the
   business days the returns span, since the daily series has gaps), related to
   uncertainty (the title of the thesis is about volatility).
+- **Pre-registered extension**: an analysis plan
+  ([`analysis_plan_extension.md`](revised-edition-2026/analysis_plan_extension.md)) committed
+  before any estimation, then weekly data (2000–2026), a monthly sample starting
+  in 1986, the structural oil shocks of Baumeister and Hamilton (2019) and
+  Känzig (2021), and equivalence tests (TOST) with a smallest effect of interest
+  fixed in advance. All tests are reported, including the inconclusive ones.
 - **Corrections to v1** (erratum in the PDF): the phase is now computed from the
   smoothed coherency, as the v1 text described (the lead–lag readings do not
   change); the significance of each coherence map is tested instead of being
@@ -130,6 +136,12 @@ never modified.
   risk is not distinguishable from chance.
 - Uncertainty and oil volatility rise together within the month, but uncertainty
   does not predict volatility.
+- Pre-registered extension: one firm conclusion. At weekly frequency an
+  economically notable association between geopolitical risk and oil can be
+  excluded (equivalence test). At monthly frequency the question stays open. The
+  extension does not make the EPU results firmer: the association is weaker on
+  1986–2026, absent within the week, and its link to specific structural oil
+  shocks cannot be established.
 - Section 8 of the PDF states, finding by finding, what holds after March 2022.
 
 ### Reproduce
@@ -141,7 +153,17 @@ the VIX, which is not redistributed, has to be downloaded:
 ```
 python revised-edition-2026/fetch_data.py vix revised-edition-2026/data/   # VIX only, for the months of the vintage
 python revised-edition-2026/revised_analysis.py                            # tables, figures, results.json
+python revised-edition-2026/fetch_extension.py download raw_ext/           # extension sources
+python revised-edition-2026/fetch_extension.py build revised-edition-2026/data/ raw_ext/ --shocks-only
+python revised-edition-2026/extension_analysis.py                          # results_extension.json
 ```
+
+The weekly and long monthly files of the extension are in the repository; the
+structural shocks (`shocks_monthly.csv`) are not redistributed, since their
+source files carry no licence, so only they are rebuilt before
+`extension_analysis.py`. The Baumeister–Hamilton file is re-estimated by its
+authors over time, so a later download may give slightly different shocks; the
+PDF uses the files downloaded on 3 December 2026.
 
 The full run (1,000 Monte Carlo draws per coherence map, including the
 conditional draws for partial coherence) took about 16 minutes on a laptop; set

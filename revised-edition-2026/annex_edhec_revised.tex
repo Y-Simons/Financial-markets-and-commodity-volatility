@@ -35,6 +35,7 @@
 
 \newcommand{\dln}{\Delta\ln}
 \input{tab/numbers.tex}
+\input{tab/numbers_extension.tex}
 
 \begin{document}
 
@@ -88,7 +89,11 @@ statistically distinguishable. Wavelet coherence locates the EPU--oil link at
 horizons of 8 to 16 months in the crises of 2000--2004, 2007--2010 and
 2018--2021, in anti-phase, and this band survives a correction for multiple
 testing; the months since March 2022 add little coherence, and coherence with
-GPR is not distinguishable from chance. Uncertainty and oil
+GPR is not distinguishable from chance. A pre-registered extension with weekly
+data, a sample starting in 1986 and published structural oil shocks reaches one
+firm conclusion: at weekly frequency, an economically notable association
+between geopolitical risk and oil can be excluded. It does not make the EPU
+results firmer. Uncertainty and oil
 volatility rise together within the month, but uncertainty does not predict
 volatility. The conclusion of the thesis --- economic uncertainty matters more
 for oil than geopolitical risk --- survives, with these qualifications.
@@ -136,7 +141,9 @@ adjusted for multiple testing.
 (vi) Section~\ref{sec:after2022} states which conclusions survive after March
 2022, and Section~\ref{sec:compare} compares the 2022 edition, the first
 revised version and this one. (vii) Errors of the first revised version are
-corrected; they are listed in a second erratum below.
+corrected; they are listed in a second erratum below. (viii) A pre-registered
+extension (Section~\ref{sec:extension}) uses weekly data, a sample starting in
+1986 and published structural oil shocks, with equivalence tests.
 \vspace{4pt}
 \end{minipage}}
 
@@ -1097,6 +1104,107 @@ In short, the original conclusions hold after 2022. The higher post-2022
 association between oil and geopolitical risk is a point to watch as the sample
 grows, not yet a finding.
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% extension
+\section{Seeking firmer answers: a pre-registered extension}\label{sec:extension}
+
+Two questions remain open after the previous sections: whether geopolitical risk
+matters for oil at all, and when, relative to oil, economic policy uncertainty
+moves. More specifications on the same monthly data would not settle them, and
+trying specifications until one is significant would not be evidence. I therefore
+wrote an analysis plan before estimating anything new and committed it to the
+repository (\texttt{analysis\_plan\_extension.md}). The plan fixes four families
+of tests, the data, the Holm adjustment within each family and the criteria of
+conclusion. It also fixes the smallest effect size of interest: a standardized
+coefficient of $\pm\xSesoi$, i.e.\ a one-standard-deviation change in the
+regressor going with a change of a tenth of a standard deviation in oil prices,
+about one percentage point a month. A test is \emph{conclusive} either when the
+adjusted $p$-value is below 5\% or, for an equivalence test, when the 90\%
+confidence interval of the standardized coefficient lies inside $\pm\xSesoi$ (two
+one-sided tests; \citealp{schuirmann1987}; \citealp{lakens2017}).
+
+The extension uses data not used so far: a longer monthly sample, from
+\xLongStart{} to \lastMonth{} (\xLongN{} months); \xWeekN{} weeks of oil prices
+and of the daily news-based EPU and daily GPR indices, 2000--2026; and two sets
+of structural oil shocks, the supply and demand shocks of
+\citet{baumeister2019} (to \xBhLast) and the oil supply news shock of
+\citet{kaenzig2021} (to \xKzLast), which are downloaded by the scripts but not
+redistributed. Table~\ref{tab:extension} reports every test of the plan.
+
+\begin{table}[!htbp]
+\centering
+\caption{Pre-registered extension: all tests and their verdicts}
+\label{tab:extension}
+\begin{scriptsize}
+\setlength{\tabcolsep}{3pt}
+\input{tab/tab10_extension.tex}
+\end{scriptsize}
+\par\smallskip\parbox{0.95\textwidth}{\footnotesize M: monthly; W: weekly;
+G-causes: Granger-causes. Regressions of the oil
+change on the EPU and GPR changes (A1, B1, D1, D2) and of the EPU change on
+structural shocks (C1--C3); Newey--West standard errors. Std.\ coef.: coefficient
+times the ratio of standard deviations, with its 90\% confidence interval. $p$:
+test of a zero coefficient (A1, B1, C1), Granger test (B2, B3, HC3) or
+equivalence test with a bound of $\pm\xSesoi$ (TOST: C2, C3, D1, D2). Holm $p$:
+adjusted within each family (A, B, C, D). Verdict: ``association'' or ``null''
+when conclusive according to the criteria fixed in the plan; ``--'' otherwise.}
+\end{table}
+
+\paragraph{Geopolitical risk: a conclusive null at weekly frequency.} Week by
+week, the association between oil and geopolitical risk is negligible: the
+standardized coefficient is $\xDwbs$, its 90\% interval
+[$\xDwlo$, $\xDwhi$] lies inside the bounds, and the equivalence test is
+conclusive (Holm $p\xHDb$). Within a week, geopolitical risk does not move oil by
+an economically notable amount. At monthly frequency the question stays open:
+on 1986--2026 the standardized coefficient is $\xDlbs$, with an interval
+[$\xDllo$, $\xDlhi$] that includes notable positive values (TOST $p\xDltost$).
+
+\paragraph{Economic policy uncertainty: no firmer than before.} The longer
+monthly sample does not strengthen H1: the EPU coefficient is $\xAb$ ($p\xAp$),
+smaller than on 2000--2026 in the same data ($\xArb$, $p\xArp$; the
+change of January 2000 is included here, hence the small difference with
+Section~\ref{sec:results}), so the association is weaker
+when the late 1980s and the 1990s are included. At weekly frequency, the
+contemporaneous coefficient of the news-based EPU is close to zero ($\xBb$,
+$p\xBp$), and neither series Granger-causes the other (EPU$\to$WTI $p\xBgp$,
+WTI$\to$EPU $p\xBrp$). The local projections of Figure~\ref{fig:lp}, which the
+plan reports as descriptive only, show oil prices drifting down in the weeks
+after a rise in EPU: the cumulative response is $\xLPzero$ in the week of the
+change, $\xLPfour$ after four weeks and $\xLPeight$ after eight. This pattern is
+consistent with the monthly finding that uncertainty leads oil by about a month
+in 2007--2010, but it was not a pre-registered test and is not a conclusion of
+this edition.
+
+\paragraph{Mechanism: inconclusive.} Neither direction of the mechanism test
+is conclusive. Policy uncertainty does not rise significantly after negative
+global activity shocks: the coefficient on the activity shock has the opposite
+sign to the one expected ($\xCab$, $p\xCap$; Holm $p\xHCa$). Its association with
+oil supply shocks is small, but the equivalence tests miss the criterion
+after adjustment (Holm $p\xHCb$ for the Baumeister--Hamilton supply
+shock, $p\xHCc$ for the Känzig supply news shock). Descriptively, once the four
+Baumeister--Hamilton shocks are controlled for, the EPU coefficient in the oil
+regression falls from $\xDescNo$ to $\xDescWith$ ($p\xDescWithp$). Since these
+shocks are estimated from oil-market data, prices included, this says that the
+EPU co-movement runs through the same oil-market variation, not which shock
+carries it.
+
+\paragraph{Deviations from the plan.} None in the tests. Two observations go
+beyond the plan and are reported as such: the weekly EPU coefficient's interval
+([$\xBlo$, $\xBhi$]) would also satisfy the equivalence bounds, but no
+equivalence test was planned for it; and the coefficients of the consumption
+and inventory demand shocks in regression C1 are shown descriptively
+($\xCcb$, $p\xCcp$ and $\xCib$, $p\xCip$).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig/fig6_lp_weekly.pdf}
+\caption{Local projections at weekly frequency, 2000--2026 (descriptive, not
+part of the tests of the plan): cumulative log change of (a) WTI after a 1\%
+change in the news-based EPU and (b) EPU after a 1\% change in WTI, with two lags
+of the weekly changes of WTI, EPU and GPR as controls \citep{jorda2005}. Shaded:
+95\% confidence band (Newey--West).}
+\label{fig:lp}
+\end{figure}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 9 comparison
 \section{Comparison of the three editions}\label{sec:compare}
 
@@ -1174,17 +1282,22 @@ negative coefficient given the VIX, but the change between the two periods is
 not significant. Geopolitical risk, despite its prominence in the media, has at
 most a small positive association with oil, which is borderline and not robust to
 the choice of standard errors, with no significant difference between threats
-and acts, and no significant co-movement in the time--frequency domain. Finally,
-uncertainty and oil
-volatility rise together within the month, but uncertainty indices do not
-predict oil volatility.
+and acts, and no significant co-movement in the time--frequency domain. A
+pre-registered extension turns part of this absence of evidence into evidence of
+absence: at weekly frequency, an economically notable association between
+geopolitical risk and oil can be excluded. At monthly frequency the question
+remains open. The same extension does not strengthen the EPU results: the
+association is weaker on a sample starting in 1986, absent within the week, and
+its link to specific structural oil shocks cannot be established. Finally,
+uncertainty and oil volatility rise together within the month, but uncertainty
+indices do not predict oil volatility.
 
 Three limits frame these findings. First, uncertainty explains a small share of
 monthly oil price changes; supply decisions, inventories and global demand remain
 the main drivers. Second, regressions, Granger tests and wavelet coherence
-describe co-movement and predictability, not structural causality; identifying
-the shocks behind the co-movements, in the spirit of \citet{kilian2009}, would
-require a structural model. Third, the most recent episode, the 2026 conflict
+describe co-movement and predictability, not structural causality; the published
+structural oil shocks used in the extension absorb the EPU co-movement without
+showing which shock carries it. Third, the most recent episode, the 2026 conflict
 involving Iran, lies at the end of the sample, where only short horizons can be
 assessed. Natural extensions are to study the tails of the oil return
 distribution with quantile methods, as in \citet{wang2022}, and to revisit the
@@ -1207,7 +1320,11 @@ are exactly reproducible. The VIX is not redistributed: to reproduce the
 analysis, \texttt{fetch\_data.py vix} downloads it for the months of the
 vintage. Downloading and building the data again gives the values available on
 the day it is run, which differ from the 2026 vintage once the sources publish
-new or revised data; the script therefore refuses to overwrite the vintage.
+new or revised data; the script therefore refuses to overwrite the vintage. The
+extension of Section~\ref{sec:extension} follows the same principle with
+\texttt{fetch\_extension.py} and \texttt{extension\_analysis.py}, which write
+\texttt{results\_extension.json} and the numbers quoted in that section; its
+analysis plan is \texttt{analysis\_plan\_extension.md}.
 
 \begin{thebibliography}{99}
 \setlength{\itemsep}{1pt}\small
@@ -1229,6 +1346,11 @@ oil price shocks and economic policy uncertainty. \emph{Energy Economics}, 44,
 \bibitem[Baker et~al.(2016)]{baker2016}
 Baker, S. R., Bloom, N. and Davis, S. J. (2016). Measuring economic policy
 uncertainty. \emph{Quarterly Journal of Economics}, 131(4), 1593--1636.
+
+\bibitem[Baumeister and Hamilton(2019)]{baumeister2019}
+Baumeister, C. and Hamilton, J. D. (2019). Structural interpretation of vector
+autoregressions with incomplete identification: revisiting the role of oil
+supply and demand shocks. \emph{American Economic Review}, 109(5), 1873--1910.
 
 \bibitem[Bloom(2009)]{bloom2009}
 Bloom, N. (2009). The impact of uncertainty shocks. \emph{Econometrica}, 77(3),
@@ -1272,9 +1394,17 @@ Hamilton, J. D. (1983). Oil and the macroeconomy since World War II.
 Holm, S. (1979). A simple sequentially rejective multiple test procedure.
 \emph{Scandinavian Journal of Statistics}, 6(2), 65--70.
 
+\bibitem[Jord\`a(2005)]{jorda2005}
+Jord\`a, \`O. (2005). Estimation and inference of impulse responses by local
+projections. \emph{American Economic Review}, 95(1), 161--182.
+
 \bibitem[Kang and Ratti(2013)]{kang2013}
 Kang, W. and Ratti, R. A. (2013). Structural oil price shocks and policy
 uncertainty. \emph{Economic Modelling}, 35, 314--319.
+
+\bibitem[K\"anzig(2021)]{kaenzig2021}
+K\"anzig, D. R. (2021). The macroeconomic effects of oil supply news: evidence
+from OPEC announcements. \emph{American Economic Review}, 111(4), 1092--1125.
 
 \bibitem[Kilian(2009)]{kilian2009}
 Kilian, L. (2009). Not all oil price shocks are alike: disentangling demand and
@@ -1289,6 +1419,11 @@ hold up to scrutiny? \emph{Economics Letters}, 178, 106--110.
 Kwiatkowski, D., Phillips, P. C. B., Schmidt, P. and Shin, Y. (1992). Testing
 the null hypothesis of stationarity against the alternative of a unit root.
 \emph{Journal of Econometrics}, 54(1--3), 159--178.
+
+\bibitem[Lakens(2017)]{lakens2017}
+Lakens, D. (2017). Equivalence tests: a practical primer for $t$ tests,
+correlations, and meta-analyses. \emph{Social Psychological and Personality
+Science}, 8(4), 355--362.
 
 \bibitem[MacKinnon and White(1985)]{mackinnon1985}
 MacKinnon, J. G. and White, H. (1985). Some heteroskedasticity-consistent
@@ -1308,6 +1443,11 @@ and Oceanic Technology}, 29(12), 1845--1853.
 \bibitem[Phillips and Perron(1988)]{phillips1988}
 Phillips, P. C. B. and Perron, P. (1988). Testing for a unit root in time series
 regression. \emph{Biometrika}, 75(2), 335--346.
+
+\bibitem[Schuirmann(1987)]{schuirmann1987}
+Schuirmann, D. J. (1987). A comparison of the two one-sided tests procedure and
+the power approach for assessing the equivalence of average bioavailability.
+\emph{Journal of Pharmacokinetics and Biopharmaceutics}, 15(6), 657--680.
 
 \bibitem[Sharif et~al.(2020)]{sharif2020}
 Sharif, A., Aloui, C. and Yarovaya, L. (2020). COVID-19 pandemic, oil prices,
@@ -1337,7 +1477,12 @@ Global Real Economic Activity [IGREA], retrieved from FRED, Federal Reserve Bank
 of St.\ Louis. Federal Reserve Bank of St.\ Louis, NBER based Recession
 Indicators for the United States from the Period following the Peak through the
 Trough [USREC], retrieved from FRED, Federal Reserve Bank of St.\ Louis. All
-accessed on 2 December 2026.
+accessed on 2 December 2026. For the extension (accessed on 3 December 2026):
+daily news-based EPU index, www.policyuncertainty.com; daily GPR index,
+www.matteoiacoviello.com/gpr.htm; structural oil supply and demand shocks of
+\citet{baumeister2019}, from Christiane Baumeister's data page; oil supply news
+shocks of \citet{kaenzig2021}, from the author's public repository
+github.com/dkaenzig/oilsupplynews (vintage 2025M12).
 
 \subsection*{Other sources cited in the 2022 edition}
 {\small
