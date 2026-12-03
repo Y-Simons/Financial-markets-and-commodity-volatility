@@ -74,29 +74,25 @@ distributed with this document.
 \noindent
 This is the second revised version of my 2022 EDHEC thesis, which asks how
 economic and geopolitical uncertainty relate to the oil price in crises since
-2000. I keep the original sample (January 2000 -- March 2022) as the reference
-and extend the data to \lastMonth{} from the official sources. Rising US economic
-policy uncertainty (EPU) is associated with falling oil prices: the
-contemporaneous elasticity is $\bEPUo$ on the 2022 data and $\bEPUe$
-($p\pEPUe$) on the extended sample, robust to macroeconomic controls, the
-pandemic months, an alternative EPU index and the Brent benchmark. The
-association is largely shared with financial-market uncertainty: given the VIX it
-disappears over 2000--2022; it is present again in the months since, but the
-difference between the two periods is not significant. Geopolitical risk (GPR)
-has a small positive association with oil that is borderline and not robust;
-its point estimate is larger for threats than for acts, but the two are not
-statistically distinguishable. Wavelet coherence locates the EPU--oil link at
-horizons of 8 to 16 months in the crises of 2000--2004, 2007--2010 and
-2018--2021, in anti-phase, and this band survives a correction for multiple
-testing; the months since March 2022 add little coherence, and coherence with
-GPR is not distinguishable from chance. A pre-registered extension with weekly
-data, a sample starting in 1986 and published structural oil shocks reaches one
-firm conclusion: at weekly frequency, an economically notable association
-between geopolitical risk and oil can be excluded. It does not make the EPU
-results firmer. Uncertainty and oil
-volatility rise together within the month, but uncertainty does not predict
-volatility. The conclusion of the thesis --- economic uncertainty matters more
-for oil than geopolitical risk --- survives, with these qualifications.
+2000. I keep the original sample (January 2000 -- March 2022) as the reference,
+extend the data to \lastMonth{} from the official sources, and add a
+pre-registered extension with weekly data, a sample starting in 1986 and
+published structural oil shocks. \emph{Established:} rising US economic policy
+uncertainty (EPU) goes with falling oil prices in the same month (elasticity
+$\bEPUe$, $p\pEPUe$, on 2000--2026), robust to macroeconomic controls, the
+pandemic months, the news-based EPU index and the Brent benchmark, but largely
+shared with the financial-market uncertainty measured by the VIX; in the
+time--frequency domain the co-movement is concentrated at periods of 8 to 16
+months, in anti-phase, in the crises of 2000--2004, 2007--2010 and 2018--2021,
+and this band survives a correction for multiple testing; within the week, an
+economically notable association between geopolitical risk (GPR) and oil can be
+excluded by an equivalence test. The answer of the 2022 thesis, that economic
+uncertainty matters more for oil than geopolitical risk, therefore holds at the
+monthly horizon. \emph{Still open:} which series leads at high frequency,
+whether demand or supply shocks carry the link, why the association is weaker
+when 1986--1999 is included, and whether geopolitical risk matters from month to
+month. Uncertainty and oil volatility rise together within the month, but
+uncertainty does not predict volatility.
 
 \medskip\noindent
 \textbf{Keywords:} oil price, oil volatility, economic policy uncertainty,
@@ -1252,56 +1248,72 @@ with financial-market uncertainty \\
 \end{footnotesize}
 
 \medskip
-The core intuition of the 2022 thesis survives both revisions and four more
-years of data: economic policy uncertainty, more than geopolitical risk,
-accompanies oil-market stress, and it does so mainly during crises, at horizons
-of about one year. What the revisions change is the strength and the reading of
-the evidence. The regression evidence is stronger than the 2022 text concluded;
-the Granger evidence is weaker than it stated; the wavelet evidence for
-geopolitical risk is narrower than the 2022 reading of the figures suggested. This
-second version adds that the oil--EPU link is to a large extent a link between
-oil and uncertainty in general, as measured by the VIX, and that it is visible in
-the volatility of oil prices as well as in their level.
+The revisions change the strength of the evidence more than its direction: the
+regression evidence is stronger than the 2022 text concluded, the Granger
+evidence weaker than it stated, and the wavelet evidence for geopolitical risk
+narrower than the 2022 reading of the figures suggested.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 10 conclusion
 \section{Conclusion}\label{sec:conclusion}
 
-This thesis set out to understand how economic and geopolitical uncertainty
-relate to oil prices in crisis times. Over 2000--2022, and still over
-2000--\lastMonth, rising economic policy uncertainty is associated with falling
-oil prices, contemporaneously and with a one-month lag. The association is
-concentrated in the early-2000s slowdown, the global financial crisis and the
-pandemic, at horizons of roughly one year, and in all three the two series move
-in opposite directions. Their timing is less clear-cut than a lead--lag reading
-suggests: uncertainty led oil by about a month in 2007--2010, the two moved
-almost simultaneously during the pandemic, and the phase in 2000--2004 is too
-close to a quarter cycle to tell which led. The association is not specific to
-\emph{policy} uncertainty: over 2000--2022 it is largely shared with the
-uncertainty priced in equity options. Over the months since, EPU keeps a
-negative coefficient given the VIX, but the change between the two periods is
-not significant. Geopolitical risk, despite its prominence in the media, has at
-most a small positive association with oil, which is borderline and not robust to
-the choice of standard errors, with no significant difference between threats
-and acts, and no significant co-movement in the time--frequency domain. A
-pre-registered extension turns part of this absence of evidence into evidence of
-absence: at weekly frequency, an economically notable association between
-geopolitical risk and oil can be excluded. At monthly frequency the question
-remains open. The same extension does not strengthen the EPU results: the
-association is weaker on a sample starting in 1986, absent within the week, and
-its link to specific structural oil shocks cannot be established. Finally,
-uncertainty and oil volatility rise together within the month, but uncertainty
-indices do not predict oil volatility.
+This thesis asked how economic and geopolitical uncertainty relate to the oil
+price in crises since 2000. With the 2022 data, \nNew{} more months and a
+pre-registered extension, some answers are now firm and others remain open.
 
-Three limits frame these findings. First, uncertainty explains a small share of
-monthly oil price changes; supply decisions, inventories and global demand remain
-the main drivers. Second, regressions, Granger tests and wavelet coherence
-describe co-movement and predictability, not structural causality; the published
-structural oil shocks used in the extension absorb the EPU co-movement without
-showing which shock carries it. Third, the most recent episode, the 2026 conflict
-involving Iran, lies at the end of the sample, where only short horizons can be
-assessed. Natural extensions are to study the tails of the oil return
-distribution with quantile methods, as in \citet{wang2022}, and to revisit the
-post-2022 results when a longer sample is available.
+\paragraph{What is established.}
+\begin{itemize}
+\item \emph{Economic policy uncertainty and oil move in opposite directions.} On
+2000--\lastMonth, a 1\% rise in EPU goes with a $\bEPUe$\% change in the oil price
+in the same month ($p\pEPUe$). The association holds with macroeconomic controls
+($\bEPUmac$), without the pandemic months ($\bEPUcov$), with the news-based EPU
+index ($\bEPUnews$) and for Brent ($\bEPUbr$). It is not specific to
+\emph{policy} uncertainty: given the VIX it falls to $\bEPUvix$ ($p\pEPUvix$).
+\item \emph{It is concentrated in economic crises, at horizons of about a year.}
+The wavelet coherence of oil and EPU is concentrated at periods of 8 to 16
+months, in anti-phase, in 2000--2004, 2007--2010 and 2018--2021. This band
+survives the Holm adjustment for multiple testing on the 2022 data
+($p\wEobandbh$) and on the extended sample ($p\wEebandbh$).
+\item \emph{Within the week, geopolitical risk does not move oil by an
+economically notable amount.} The standardized coefficient is $\xDwbs$, with a
+90\% interval of [$\xDwlo$, $\xDwhi$] inside the pre-registered bounds of
+$\pm\xSesoi$ (equivalence test, Holm $p\xHDb$).
+\item \emph{The answer of 2022 holds at the monthly horizon.} Economic
+uncertainty matters more for oil than geopolitical risk: from month to month,
+the EPU association is robust, while the GPR association is borderline and not
+robust ($\bGPRe$, $p\pGPRe$). Within the week the EPU association is also close
+to zero, so the comparison is a monthly one, and it rests on the evidence for
+each association, not on a formal test of their difference.
+\end{itemize}
+
+\paragraph{What remains open, and why.}
+\begin{itemize}
+\item \emph{Which series leads at high frequency.} The monthly phase shows
+uncertainty leading by about \epEoBbdlag{} months in 2007--2010 only. The weekly
+Granger tests are not significant ($p\xBgp$ and $p\xBrp$), and the drift of oil
+prices after a rise in EPU seen in the weekly local projections was not a
+pre-registered test.
+\item \emph{The mechanism, demand or supply.} The structural shocks of
+\citet{baumeister2019} absorb the EPU coefficient (from $\xDescNo$ to
+$\xDescWith$), but they are estimated from oil prices and do not say which shock
+carries the link. The activity shock enters with the opposite sign to the one
+expected, and the supply-shock equivalence tests miss the criterion.
+\item \emph{The weaker association when 1986--1999 is included} ($\xAb$,
+$p\xAp$). The data do not tell whether the oil market or the measurement of
+uncertainty changed, and this was not tested.
+\item \emph{Geopolitical risk from month to month.} The monthly interval,
+[$\xDllo$, $\xDlhi$], still includes economically notable positive values; only
+more years of data can settle it.
+\end{itemize}
+These findings describe co-movement, not causality, and uncertainty explains a
+small share of monthly oil price changes ($R^2=\rsqe$). Uncertainty and oil
+volatility rise together within the month, but uncertainty does not predict
+volatility.
+
+\paragraph{Answer.} From 2000 to 2026, oil prices fall when economic
+uncertainty rises, mainly during economic crises and over horizons of about a
+year, in a way largely shared with general financial uncertainty, whereas
+geopolitical risk has no robust link with oil from month to month and a
+negligible one from week to week.
 
 \section*{Reproducibility}
 \addcontentsline{toc}{section}{Reproducibility}

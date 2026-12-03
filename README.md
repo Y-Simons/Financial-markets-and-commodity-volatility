@@ -62,6 +62,47 @@ Monthly series, January 2000 – March 2022 (267 observations):
 
 ## Revised edition (2026)
 
+### Conclusions
+
+**Established**
+
+- Rising US economic policy uncertainty goes with falling oil prices in the same
+  month: elasticity −0.076 on 2000–October 2026 (p = 0.007). The result holds
+  with macroeconomic controls, without the pandemic months, with the news-based
+  EPU index and for Brent. It is not specific to *policy* uncertainty: given the
+  VIX it falls to −0.030 (p = 0.201).
+- The co-movement is concentrated in economic crises (2000–2004, 2007–2010,
+  2018–2021), in anti-phase, at horizons of 8 to 16 months. This wavelet band
+  survives the Holm correction for multiple testing (adjusted p = 0.008 on the
+  2022 data, 0.004 on the extended sample).
+- Within the week, geopolitical risk does not move oil by an economically
+  notable amount: the standardized coefficient's 90% interval, [−0.02, 0.07],
+  lies inside the pre-registered bounds of ±0.10 (equivalence test, Holm
+  p = 0.004).
+- The answer of the 2022 thesis, *economic uncertainty matters more for oil
+  than geopolitical risk*, holds at the monthly horizon: the EPU association is
+  robust, the GPR association is borderline and not robust (0.037, p = 0.094).
+  The comparison rests on each association, not on a formal test of their
+  difference.
+
+**Still open**
+
+- Which series leads at high frequency: uncertainty leads by about 1.3 months
+  in 2007–2010 only, and the weekly Granger tests are not significant.
+- The mechanism, demand or supply: published structural oil shocks absorb the
+  association without showing which shock carries it.
+- Why the association is weaker when 1986–1999 is included (−0.044, p = 0.091).
+- Whether geopolitical risk matters from month to month: the monthly interval,
+  [0.01, 0.18], still includes notable positive values.
+
+**In one sentence**: from 2000 to 2026, oil prices fall when economic
+uncertainty rises, mainly during economic crises and over horizons of about a
+year, in a way largely shared with general financial uncertainty, whereas
+geopolitical risk has no robust link with oil from month to month and a
+negligible one from week to week.
+
+### Versions
+
 [`revised-edition-2026/`](revised-edition-2026/) holds the revised edition of the
 thesis. It exists in two versions; the original thesis in [`thesis/`](thesis/) is
 never modified.
@@ -116,33 +157,6 @@ never modified.
   change); the significance of each coherence map is tested instead of being
   compared with 5%; the description of the EPU series and of the indices'
   history is corrected.
-
-### Main findings of v2
-
-- A rise in US economic policy uncertainty goes with a fall in the oil price in
-  the same month: elasticity −0.074 on the 2022 data and −0.076 on the sample
-  extended to October 2026. The result survives macroeconomic controls, the
-  exclusion of the pandemic months, the news-based EPU index and Brent. It is,
-  however, largely shared with the VIX: given the VIX, the EPU coefficient is
-  close to zero over 2000–2022; it is negative again after 2022, but the
-  difference between the two periods is not significant.
-- Geopolitical risk has a small positive association with oil that is borderline
-  and not robust to the choice of standard errors. Its point estimate is larger
-  for threats than for acts, but the two are not statistically distinguishable,
-  and it is larger after March 2022, but imprecisely estimated.
-- Wavelet coherence: the oil–EPU co-movement at horizons of 8 to 16 months
-  (2000–2004, 2007–2010, 2018–2021) is significant, also after adjustment for
-  multiple testing; the months since 2022 add little. Coherence with geopolitical
-  risk is not distinguishable from chance.
-- Uncertainty and oil volatility rise together within the month, but uncertainty
-  does not predict volatility.
-- Pre-registered extension: one firm conclusion. At weekly frequency an
-  economically notable association between geopolitical risk and oil can be
-  excluded (equivalence test). At monthly frequency the question stays open. The
-  extension does not make the EPU results firmer: the association is weaker on
-  1986–2026, absent within the week, and its link to specific structural oil
-  shocks cannot be established.
-- Section 8 of the PDF states, finding by finding, what holds after March 2022.
 
 ### Reproduce
 
